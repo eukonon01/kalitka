@@ -1,0 +1,225 @@
+{
+  "checked_on": "2026-11-02",
+  "dataset_version": "1.1",
+  "hard_set_version": "1.0",
+  "python_versions": [
+    "3.10.20",
+    "3.13.18"
+  ],
+  "unit_tests": {
+    "dataset_evaluation_baseline_hybrid": {
+      "count": 46,
+      "passed": 46
+    },
+    "service": {
+      "count": 25,
+      "passed": 25
+    }
+  },
+  "notebook": {
+    "code_cells_executed": 11,
+    "execution": "nbclient, local Python kernel, local file route",
+    "hosted_colab_session_tested": false
+  },
+  "checks": {
+    "dataset_validation": true,
+    "hard_set_validation": true,
+    "generation_reproducible": true,
+    "docx_text_matches_records": true,
+    "snils_checksums_valid": true,
+    "baseline_frozen_before_test": true,
+    "hard_test_frozen_before_hybrid": true,
+    "hybrid_1_0_frozen_before_hard_test": true,
+    "single_run_on_hard_test": true,
+    "service_openai_sdk_over_http": true,
+    "leak_check_over_http": true,
+    "clean_copy_validation": true
+  },
+  "metrics": {
+    "baseline_regex": {
+      "dev": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "test": {
+        "precision": 0.9579,
+        "recall": 1.0,
+        "f1": 0.9785,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "hard_dev": {
+        "precision": 0.883,
+        "recall": 0.5845,
+        "f1": 0.7034,
+        "thresholds_passed": false,
+        "recall_by_type": {
+          "PERSON": 0.3676,
+          "PHONE": 0.95,
+          "EMAIL": 1.0,
+          "ADDRESS": 0.4118,
+          "DOCUMENT": 0.7826
+        }
+      },
+      "hard_test": {
+        "precision": 0.8851,
+        "recall": 0.6346,
+        "f1": 0.7392,
+        "thresholds_passed": false,
+        "recall_by_type": {
+          "PERSON": 0.3028,
+          "PHONE": 0.9516,
+          "EMAIL": 1.0,
+          "ADDRESS": 0.5283,
+          "DOCUMENT": 0.8846
+        }
+      }
+    },
+    "hybrid_1_0": {
+      "dev": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "hard_dev": {
+        "precision": 0.993,
+        "recall": 0.993,
+        "f1": 0.993,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 0.9853,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "hard_test": {
+        "precision": 0.9917,
+        "recall": 0.9863,
+        "f1": 0.989,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 0.9859,
+          "PHONE": 0.9839,
+          "EMAIL": 1.0,
+          "ADDRESS": 0.9811,
+          "DOCUMENT": 0.9808
+        }
+      }
+    },
+    "hybrid_1_1_not_independent_on_hard_test": {
+      "dev": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 1.0,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "hard_dev": {
+        "precision": 0.993,
+        "recall": 0.993,
+        "f1": 0.993,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 0.9853,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 1.0,
+          "DOCUMENT": 1.0
+        }
+      },
+      "hard_test": {
+        "precision": 0.9918,
+        "recall": 0.9918,
+        "f1": 0.9918,
+        "thresholds_passed": true,
+        "recall_by_type": {
+          "PERSON": 0.993,
+          "PHONE": 1.0,
+          "EMAIL": 1.0,
+          "ADDRESS": 0.9811,
+          "DOCUMENT": 0.9808
+        }
+      }
+    }
+  },
+  "leak_check": {
+    "corpus": {
+      "texts": 300,
+      "entities": 1325,
+      "full_leaks": 0,
+      "partial_leaks": 0,
+      "preserve_changed": 0,
+      "round_trip_exact": 300
+    },
+    "hard": {
+      "texts": 150,
+      "entities": 506,
+      "full_leaks": 2,
+      "partial_leaks": 1,
+      "preserve_changed": 0,
+      "round_trip_exact": 150
+    }
+  },
+  "notes": [
+    "test корпуса 1.1 для гибрида не независим: ошибки базового детектора на нём были видны",
+    "hard и детекторы писал один исполнитель, оценка на hard_test скорее оптимистичная",
+    "шлюз проверен с заглушкой модели; настоящая модель не вызывалась"
+  ]
+}

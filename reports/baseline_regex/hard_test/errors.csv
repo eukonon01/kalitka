@@ -1,0 +1,164 @@
+id,error,label,start,end,text
+hard_test_001,false_negative,PERSON,13,30,Гульшат Ринатовна
+hard_test_001,false_negative,PERSON,63,85,Сафин Ильшат Маратович
+hard_test_001,false_negative,PERSON,255,274,Мирослава Ковальчук
+hard_test_002,false_negative,PERSON,25,41,Тамерлан Абрамян
+hard_test_003,false_negative,PERSON,10,25,Аглая Сергеевна
+hard_test_003,false_negative,PHONE,120,135,(000) 777-12-12
+hard_test_003,false_negative,ADDRESS,187,222,"Москва, ул. Покровка, д. 17, стр. 1"
+hard_test_003,false_positive,ADDRESS,195,222,"ул. Покровка, д. 17, стр. 1"
+hard_test_004,false_negative,PERSON,38,63,Шевченко Остап Богданович
+hard_test_004,false_negative,ADDRESS,150,184,"Москва, Тверская ул., д. 7, кв. 15"
+hard_test_004,false_negative,PERSON,231,247,Остап Богданович
+hard_test_004,false_positive,ADDRESS,158,184,"Тверская ул., д. 7, кв. 15"
+hard_test_005,false_negative,PERSON,68,81,Елисей Громов
+hard_test_005,false_negative,ADDRESS,178,218,"Санкт-Петербург, Невский пр-т, 28, кв. 4"
+hard_test_005,false_positive,ADDRESS,195,218,"Невский пр-т, 28, кв. 4"
+hard_test_006,false_negative,PERSON,18,25,Снежана
+hard_test_006,false_negative,PERSON,70,87,Кирилла Олеговича
+hard_test_007,false_negative,PERSON,16,41,Хайруллин Радик Фаридович
+hard_test_007,false_negative,DOCUMENT,57,71,99 07 № 456123
+hard_test_007,false_negative,PERSON,149,177,Хайруллиной Лейсан Радиковне
+hard_test_008,false_negative,PERSON,22,44,Ким Виктория Сергеевна
+hard_test_008,false_negative,ADDRESS,154,191,г Казань ул Чистопольская д 61а кв 17
+hard_test_009,false_negative,PERSON,37,59,Валиев Азат Ильдарович
+hard_test_009,false_negative,PERSON,134,158,Нуриева Альфия Ренатовна
+hard_test_010,false_negative,PERSON,12,24,иван сидоров
+hard_test_010,false_negative,PERSON,49,66,марины кузнецовой
+hard_test_011,false_negative,PERSON,0,6,Айгуль
+hard_test_011,false_negative,ADDRESS,35,62,"Уфа, ул. Менделеева, 130-58"
+hard_test_011,false_negative,PERSON,75,90,Динара Хасанова
+hard_test_011,false_positive,ADDRESS,40,59,"ул. Менделеева, 130"
+hard_test_012,false_negative,PERSON,0,5,Тимур
+hard_test_012,false_negative,PERSON,30,43,Заур Гусейнов
+hard_test_012,false_negative,ADDRESS,104,141,"ул. Нариманова, 65, оф. 12, Астрахань"
+hard_test_012,false_negative,PERSON,157,171,Лены Морозовой
+hard_test_012,false_positive,ADDRESS,104,130,"ул. Нариманова, 65, оф. 12"
+hard_test_013,false_negative,PERSON,45,71,Святогор Игоревич Белоусов
+hard_test_013,false_negative,PERSON,143,160,Святогор Игоревич
+hard_test_013,false_negative,ADDRESS,261,297,"Тюмень, ул. Республики, д. 61, кв. 2"
+hard_test_013,false_positive,ADDRESS,269,297,"ул. Республики, д. 61, кв. 2"
+hard_test_014,false_negative,PERSON,51,77,Стефания Римская-Корсакова
+hard_test_014,false_negative,ADDRESS,85,137,"Нижний Новгород, ул. Большая Покровская, 12/2, оф. 5"
+hard_test_014,false_positive,ADDRESS,102,137,"ул. Большая Покровская, 12/2, оф. 5"
+hard_test_014,false_positive,PHONE,256,267,80081234567
+hard_test_015,false_positive,DOCUMENT,7,19,99 05 123456
+hard_test_016,false_positive,PERSON,36,49,Анна Каренина
+hard_test_017,false_negative,PERSON,9,17,Насти Ли
+hard_test_017,false_negative,ADDRESS,28,68,"Новосибирск, Красный пр-т, д. 86, кв. 12"
+hard_test_017,false_positive,ADDRESS,41,68,"Красный пр-т, д. 86, кв. 12"
+hard_test_018,false_negative,PERSON,32,63,Мухаметзянова Рузиля Ильдусовна
+hard_test_018,false_negative,DOCUMENT,71,85,202 960 870 53
+hard_test_019,false_negative,PERSON,14,23,Ковальчук
+hard_test_019,false_negative,ADDRESS,80,108,"ул. Ленина, 10, Екатеринбург"
+hard_test_019,false_positive,ADDRESS,80,94,"ул. Ленина, 10"
+hard_test_020,false_negative,PERSON,11,17,Петров
+hard_test_020,false_negative,PERSON,44,51,Петрова
+hard_test_020,false_negative,PERSON,103,111,Олейника
+hard_test_021,false_negative,PERSON,48,73,Демид Валентинович Орехов
+hard_test_021,false_negative,PERSON,97,102,Демид
+hard_test_022,false_negative,PERSON,22,36,Эмилия Зайцева
+hard_test_022,false_negative,DOCUMENT,61,71,99 1234567
+hard_test_023,false_negative,PERSON,57,83,Владлена Игоревна Фёдорова
+hard_test_023,false_negative,PERSON,119,133,Нурлан Касымов
+hard_test_023,false_negative,ADDRESS,217,255,"Казань, ул. Достоевского, д. 52, кв. 9"
+hard_test_023,false_positive,ADDRESS,225,255,"ул. Достоевского, д. 52, кв. 9"
+hard_test_024,false_negative,PERSON,113,118,Лиана
+hard_test_026,false_negative,PERSON,14,22,Серафима
+hard_test_027,false_negative,PERSON,32,45,Арсен Мамедов
+hard_test_027,false_negative,PERSON,89,92,Оле
+hard_test_028,false_negative,ADDRESS,49,113,"123022, Москва, Звенигородское шоссе, дом 5, строение 1, кв. 310"
+hard_test_028,false_positive,ADDRESS,65,113,"Звенигородское шоссе, дом 5, строение 1, кв. 310"
+hard_test_029,false_positive,DOCUMENT,69,79,99ВК123456
+hard_test_029,false_positive,PHONE,120,131,80123456789
+hard_test_030,false_negative,PERSON,17,32,лилия мансурова
+hard_test_031,false_negative,PERSON,15,37,Цою Максиму Андреевичу
+hard_test_032,false_negative,PERSON,8,16,Ярослава
+hard_test_032,false_negative,PERSON,47,60,Агата Беляева
+hard_test_033,false_negative,PERSON,64,87,Фарид Ахмедович Гарипов
+hard_test_033,false_negative,PHONE,172,181,012-34-56
+hard_test_034,false_negative,PERSON,10,17,Эльмира
+hard_test_034,false_negative,ADDRESS,37,72,"Набережные Челны, пр-т Мира, 49-101"
+hard_test_034,false_positive,ADDRESS,55,68,"пр-т Мира, 49"
+hard_test_035,false_negative,PERSON,12,39,Бондаренко Тарас Николаевич
+hard_test_036,false_negative,PERSON,54,61,Ильмира
+hard_test_037,false_negative,PERSON,13,29,Абдуллаев Рустам
+hard_test_037,false_negative,PERSON,173,188,Петросян Карина
+hard_test_037,false_negative,ADDRESS,190,223,"Ростов-на-Дону, пер. Газетный, 33"
+hard_test_037,false_positive,ADDRESS,206,223,"пер. Газетный, 33"
+hard_test_039,false_negative,PERSON,124,134,Ли Чжи Вэй
+hard_test_040,false_negative,PERSON,78,91,Иван Петрович
+hard_test_040,false_negative,PERSON,204,213,Сидоренко
+hard_test_041,false_negative,PERSON,6,12,серега
+hard_test_044,false_negative,PERSON,9,18,Анастасия
+hard_test_045,false_negative,PERSON,45,64,Зульфии Габдуллиной
+hard_test_047,false_negative,PERSON,13,29,Ренат Ильдарович
+hard_test_047,false_negative,ADDRESS,105,133,"Казань, Чистопольская 61а-17"
+hard_test_047,false_negative,PERSON,185,189,Олег
+hard_test_048,false_negative,PERSON,22,30,Гульнары
+hard_test_051,false_negative,DOCUMENT,64,77,99 08 123 456
+hard_test_051,false_negative,PERSON,86,102,Корнилова Елисея
+hard_test_051,false_negative,PERSON,123,129,Елисей
+hard_test_051,false_negative,PHONE,156,171,(000) 456-77-88
+hard_test_052,false_negative,PERSON,0,5,Наиль
+hard_test_052,false_negative,ADDRESS,24,59,"мкр. Северный, д. 4, кв. 18, г. Уфа"
+hard_test_052,false_positive,ADDRESS,24,51,"мкр. Северный, д. 4, кв. 18"
+hard_test_054,false_negative,ADDRESS,83,125,"Владивосток, ул. Светланская, д. 29, кв. 5"
+hard_test_054,false_positive,ADDRESS,96,125,"ул. Светланская, д. 29, кв. 5"
+hard_test_055,false_positive,PERSON,47,60,Льва Толстого
+hard_test_056,false_negative,PERSON,49,56,Евгений
+hard_test_056,false_negative,PERSON,78,94,Карина Сергеевна
+hard_test_056,false_negative,PERSON,107,123,Карина Сергеевна
+hard_test_057,false_negative,PERSON,26,54,ДЕНИСОВА МАРИЯ АЛЕКСАНДРОВНА
+hard_test_058,false_negative,PERSON,42,71,Ахмедову Магомеду Руслановичу
+hard_test_059,false_negative,ADDRESS,76,118,"Калининград, ул. Генерала Челнокова, 11-42"
+hard_test_059,false_positive,ADDRESS,89,115,"ул. Генерала Челнокова, 11"
+hard_test_061,false_negative,PERSON,14,24,Константин
+hard_test_061,false_negative,PERSON,30,34,Вера
+hard_test_062,false_negative,PERSON,6,12,Захара
+hard_test_062,false_negative,PERSON,34,39,Насти
+hard_test_064,false_negative,ADDRESS,93,120,"ул. Гагарина, 15, г. Ижевск"
+hard_test_064,false_positive,ADDRESS,93,109,"ул. Гагарина, 15"
+hard_test_066,false_negative,PERSON,12,16,Коле
+hard_test_068,false_negative,PERSON,21,38,Альбина Рашидовна
+hard_test_071,false_negative,PERSON,35,40,Ахмед
+hard_test_071,false_negative,PERSON,73,81,Исмаилов
+hard_test_071,false_negative,PERSON,83,97,Ахмед Исмаилов
+hard_test_072,false_negative,PERSON,66,75,Елизавета
+hard_test_073,false_negative,ADDRESS,13,39,"Подольск, Окружная ул., 2Б"
+hard_test_073,false_negative,PERSON,50,58,Виталика
+hard_test_073,false_positive,ADDRESS,23,39,"Окружная ул., 2Б"
+hard_test_076,false_negative,PERSON,73,90,Василиса Петровна
+hard_test_076,false_negative,ADDRESS,124,169,"Москва, ул. Профсоюзная, 93, корп. 4, кв. 251"
+hard_test_076,false_negative,DOCUMENT,215,229,905 127 370 82
+hard_test_076,false_positive,ADDRESS,132,169,"ул. Профсоюзная, 93, корп. 4, кв. 251"
+hard_test_077,false_negative,ADDRESS,23,60,"Краснодар, ул. Красная, 176/3, кв. 12"
+hard_test_077,false_negative,PERSON,89,94,Артур
+hard_test_077,false_positive,ADDRESS,34,60,"ул. Красная, 176/3, кв. 12"
+hard_test_078,false_negative,PERSON,81,86,Ли О.
+hard_test_079,false_negative,PERSON,18,27,Белоусова
+hard_test_080,false_negative,PERSON,8,15,тимофей
+hard_test_080,false_negative,PERSON,60,66,андрея
+hard_test_082,false_negative,PERSON,16,34,Ковалёва Анастасия
+hard_test_083,false_negative,PERSON,46,53,Рафаэль
+hard_test_084,false_negative,DOCUMENT,59,73,760 986 745 61
+hard_test_085,false_negative,PERSON,53,66,Игнат Сорокин
+hard_test_085,false_negative,PERSON,169,174,Игнат
+hard_test_086,false_positive,PERSON,31,55,Петра Ильича Чайковского
+hard_test_087,false_negative,PERSON,2,7,Олжас
+hard_test_087,false_negative,PERSON,50,64,Сейткали Олжас
+hard_test_089,false_negative,PERSON,12,16,Мила
+hard_test_089,false_negative,ADDRESS,162,192,"Пермь, ул. Луначарского, 12-34"
+hard_test_089,false_positive,ADDRESS,169,189,"ул. Луначарского, 12"
+hard_test_090,false_negative,PERSON,32,36,Глеб
+hard_test_093,false_negative,PERSON,10,27,Эдуард Валерьевич
+hard_test_093,false_positive,PERSON,0,27,Уважаемый Эдуард Валерьевич
+hard_test_095,false_negative,PERSON,36,51,Кравченко Остап
+hard_test_096,false_negative,PERSON,16,43,Шамсутдинова Алсу Маратовна
+hard_test_096,false_negative,ADDRESS,88,136,"420107, Казань, ул. Спартаковская, д. 2, кв. 115"
+hard_test_096,false_positive,ADDRESS,104,136,"ул. Спартаковская, д. 2, кв. 115"
+hard_test_097,false_negative,ADDRESS,36,56,"Тверская, 12, кв. 40"
+hard_test_097,false_negative,PERSON,107,117,Пономарёва
+hard_test_097,false_negative,PERSON,119,134,Галина Ивановна
+hard_test_098,false_negative,PERSON,0,5,ксюша
+hard_test_100,false_negative,PERSON,27,41,Мадины Алиевой

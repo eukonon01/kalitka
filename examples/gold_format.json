@@ -1,0 +1,23 @@
+[
+  {
+    "id": "example_format_only",
+    "text": "Анна Белова",
+    "split": "dev",
+    "genre": "letter",
+    "template_id": "format_only",
+    "tags": [],
+    "source": "synthetic",
+    "file_path": null,
+    "preserve": [],
+    "entities": [
+      {
+        "start": 0,
+        "end": 11,
+        "text": "Анна Белова",
+        "label": "PERSON",
+        "entity_id": "p1",
+        "person_id": "p1"
+      }
+    ]
+  }
+]

@@ -1,0 +1,133 @@
+{
+  "status": "evaluated",
+  "split": "test",
+  "examples": 100,
+  "matching": "exact_label_start_end",
+  "overall": {
+    "tp": 361,
+    "fp": 3,
+    "fn": 3,
+    "support": 364,
+    "precision": 0.9917582417582418,
+    "recall": 0.9917582417582418,
+    "f1": 0.9917582417582418
+  },
+  "by_type": {
+    "PERSON": {
+      "tp": 141,
+      "fp": 3,
+      "fn": 1,
+      "support": 142,
+      "precision": 0.9791666666666666,
+      "recall": 0.9929577464788732,
+      "f1": 0.9860139860139859
+    },
+    "PHONE": {
+      "tp": 62,
+      "fp": 0,
+      "fn": 0,
+      "support": 62,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "EMAIL": {
+      "tp": 55,
+      "fp": 0,
+      "fn": 0,
+      "support": 55,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ADDRESS": {
+      "tp": 52,
+      "fp": 0,
+      "fn": 1,
+      "support": 53,
+      "precision": 1.0,
+      "recall": 0.9811320754716981,
+      "f1": 0.9904761904761905
+    },
+    "DOCUMENT": {
+      "tp": 51,
+      "fp": 0,
+      "fn": 1,
+      "support": 52,
+      "precision": 1.0,
+      "recall": 0.9807692307692307,
+      "f1": 0.9902912621359222
+    }
+  },
+  "macro": {
+    "precision": 0.9958333333333333,
+    "recall": 0.9909718105439603,
+    "f1": 0.9933562877252197
+  },
+  "thresholds": {
+    "overall_recall": {
+      "minimum": 0.95,
+      "actual": 0.9917582417582418,
+      "passed": true
+    },
+    "overall_precision": {
+      "minimum": 0.9,
+      "actual": 0.9917582417582418,
+      "passed": true
+    },
+    "recall_by_type": {
+      "PERSON": {
+        "minimum": 0.9,
+        "actual": 0.9929577464788732,
+        "passed": true
+      },
+      "PHONE": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "EMAIL": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "ADDRESS": {
+        "minimum": 0.9,
+        "actual": 0.9811320754716981,
+        "passed": true
+      },
+      "DOCUMENT": {
+        "minimum": 0.9,
+        "actual": 0.9807692307692307,
+        "passed": true
+      }
+    }
+  },
+  "thresholds_passed": true,
+  "negative_examples": {
+    "total": 11,
+    "with_false_positives": 1
+  },
+  "protected_fragments": {
+    "total": 102,
+    "intersected_by_predictions": 0,
+    "uncovered_rate": 1.0,
+    "scope": "span intersections only; not a check of the final anonymized text"
+  },
+  "linking": {
+    "available": true,
+    "scope": "pairs within exactly matched mentions of each example",
+    "matched_mentions": 361,
+    "gold_mentions": 364,
+    "coverage": 0.9917582417582418,
+    "pair_metrics": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 2,
+      "support": 19,
+      "precision": 1.0,
+      "recall": 0.8947368421052632,
+      "f1": 0.9444444444444444
+    }
+  }
+}

@@ -1,0 +1,7 @@
+id,error,label,start,end,text
+hard_test_027,false_negative,DOCUMENT,68,80,99 ВК 123456
+hard_test_031,false_negative,PERSON,15,37,Цою Максиму Андреевичу
+hard_test_031,false_positive,PERSON,19,37,Максиму Андреевичу
+hard_test_063,false_positive,PERSON,14,24,Займодавец
+hard_test_086,false_positive,PERSON,31,55,Петра Ильича Чайковского
+hard_test_097,false_negative,ADDRESS,36,56,"Тверская, 12, кв. 40"

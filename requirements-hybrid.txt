@@ -1,0 +1,3 @@
+natasha==1.6.0
+# pymorphy2 (зависимость natasha) ищет словари через pkg_resources из setuptools
+setuptools

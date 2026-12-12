@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "created_on": "2026-11-02",
+  "builder": "scripts/build_hard_set.py",
+  "annotation_guide": "ANNOTATION_GUIDE.md, раздел «Сложная выборка»",
+  "splits": {
+    "dev": {
+      "examples": 50,
+      "negative_examples": 7,
+      "entity_mentions": {
+        "PERSON": 68,
+        "PHONE": 20,
+        "EMAIL": 14,
+        "ADDRESS": 17,
+        "DOCUMENT": 23
+      },
+      "distinct_entities": {
+        "PERSON": 60,
+        "PHONE": 20,
+        "EMAIL": 14,
+        "ADDRESS": 17,
+        "DOCUMENT": 23
+      },
+      "tags": {
+        "address_free_format": 15,
+        "brand_name": 3,
+        "code_like_document": 3,
+        "code_like_phone": 1,
+        "coreference": 6,
+        "diminutive_name": 4,
+        "document_free_format": 12,
+        "inflected_name": 8,
+        "initials": 6,
+        "lone_first_name": 9,
+        "lone_surname": 4,
+        "lowercase_name": 3,
+        "name_patronymic": 4,
+        "no_pii": 7,
+        "non_dictionary_name": 6,
+        "org_with_surname": 1,
+        "phone_free_format": 6,
+        "public_figure": 3,
+        "repeated_entity": 6,
+        "same_surname_people": 4,
+        "short_surname": 3,
+        "street_named_after_person": 3,
+        "surname_first": 9,
+        "title_in_quotes": 2,
+        "uppercase_name": 1,
+        "useful_values": 21
+      }
+    },
+    "test": {
+      "examples": 100,
+      "negative_examples": 11,
+      "entity_mentions": {
+        "PERSON": 142,
+        "PHONE": 62,
+        "EMAIL": 55,
+        "ADDRESS": 53,
+        "DOCUMENT": 52
+      },
+      "distinct_entities": {
+        "PERSON": 125,
+        "PHONE": 62,
+        "EMAIL": 55,
+        "ADDRESS": 53,
+        "DOCUMENT": 52
+      },
+      "tags": {
+        "address_free_format": 30,
+        "brand_name": 1,
+        "code_like_document": 5,
+        "code_like_phone": 2,
+        "coreference": 11,
+        "diminutive_name": 9,
+        "document_free_format": 21,
+        "hyphenated_surname": 1,
+        "inflected_name": 14,
+        "inflected_surname": 1,
+        "initials": 12,
+        "lone_first_name": 21,
+        "lone_surname": 6,
+        "lowercase_name": 5,
+        "name_patronymic": 16,
+        "no_pii": 11,
+        "non_dictionary_name": 16,
+        "org_with_surname": 1,
+        "partial_address": 2,
+        "phone_free_format": 4,
+        "public_figure": 3,
+        "repeated_entity": 15,
+        "same_surname_people": 6,
+        "short_surname": 1,
+        "sole_trader": 1,
+        "street_named_after_person": 6,
+        "surname_first": 23,
+        "title_in_quotes": 3,
+        "unusual_surname": 1,
+        "uppercase_email": 1,
+        "uppercase_name": 1,
+        "useful_values": 54
+      }
+    }
+  },
+  "sha256": {
+    "data/hard/hard_dev.jsonl": "15c2d21467d457ec12963f57e7c1b26c6a53879c1419595e9e69daa532d81967",
+    "data/hard/hard_test.jsonl": "16e956267b58fe2ed6c19bd74b103d9785fe1e930717d7d6544f3e320c9fc173"
+  }
+}

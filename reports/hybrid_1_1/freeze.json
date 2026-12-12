@@ -1,0 +1,14 @@
+{
+  "detector": "hybrid.detector:detect",
+  "version": "hybrid-1.1",
+  "files": {
+    "hybrid/detector.py": "95bf1229b94fe0dea163855b436fc798c67a9758b97394bbf8a151a9a3f3d1ea",
+    "hybrid/names.py": "68365257920969d8c0c0e2f769918ecdd1b1760e54b89e49b3d26a0af5963191",
+    "baseline/regex_detector.py": "8f90e164508bcb6836d2564173020f6eb63168957bcedd66a27ddb98452d6b53"
+  },
+  "based_on": "hybrid-1.0 (reports/hybrid/freeze.json)",
+  "changes": "две ошибки кода, найденные на hard_test; см. docs/STAGE2_REPORT.md, раздел «Версия 1.1»",
+  "independent_on": [
+    "нет: hard_test использован для поиска этих ошибок"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "status": "evaluated",
+  "split": "dev",
+  "examples": 200,
+  "matching": "exact_label_start_end",
+  "overall": {
+    "tp": 870,
+    "fp": 0,
+    "fn": 0,
+    "support": 870,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "by_type": {
+    "PERSON": {
+      "tp": 235,
+      "fp": 0,
+      "fn": 0,
+      "support": 235,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "PHONE": {
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "support": 160,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "EMAIL": {
+      "tp": 150,
+      "fp": 0,
+      "fn": 0,
+      "support": 150,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ADDRESS": {
+      "tp": 145,
+      "fp": 0,
+      "fn": 0,
+      "support": 145,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "DOCUMENT": {
+      "tp": 180,
+      "fp": 0,
+      "fn": 0,
+      "support": 180,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "macro": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "thresholds": {
+    "overall_recall": {
+      "minimum": 0.95,
+      "actual": 1.0,
+      "passed": true
+    },
+    "overall_precision": {
+      "minimum": 0.9,
+      "actual": 1.0,
+      "passed": true
+    },
+    "recall_by_type": {
+      "PERSON": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "PHONE": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "EMAIL": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "ADDRESS": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      "DOCUMENT": {
+        "minimum": 0.9,
+        "actual": 1.0,
+        "passed": true
+      }
+    }
+  },
+  "thresholds_passed": true,
+  "negative_examples": {
+    "total": 30,
+    "with_false_positives": 0
+  },
+  "protected_fragments": {
+    "total": 365,
+    "intersected_by_predictions": 0,
+    "uncovered_rate": 1.0,
+    "scope": "span intersections only; not a check of the final anonymized text"
+  },
+  "linking": {
+    "available": true,
+    "scope": "pairs within exactly matched mentions of each example",
+    "matched_mentions": 870,
+    "gold_mentions": 870,
+    "coverage": 1.0,
+    "pair_metrics": {
+      "tp": 55,
+      "fp": 0,
+      "fn": 0,
+      "support": 55,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "status": "valid",
+  "dataset_version": "1.1",
+  "examples": 300,
+  "files": 30,
+  "file_formats": {
+    "docx": 15,
+    "txt": 15
+  },
+  "stats": {
+    "dev": {
+      "examples": 200,
+      "files": 20,
+      "file_formats": {
+        "docx": 10,
+        "txt": 10
+      },
+      "negative_examples": 30,
+      "templates": 40,
+      "entity_mentions": {
+        "PERSON": 235,
+        "PHONE": 160,
+        "EMAIL": 150,
+        "ADDRESS": 145,
+        "DOCUMENT": 180
+      },
+      "distinct_entities": {
+        "PERSON": 190,
+        "PHONE": 155,
+        "EMAIL": 150,
+        "ADDRESS": 140,
+        "DOCUMENT": 180
+      },
+      "tags": {
+        "useful_values": 200,
+        "name_inflection": 75,
+        "repeated_entity": 55,
+        "document_like_code": 20,
+        "multiple_people": 25,
+        "no_pii": 30,
+        "contact_like_product_code": 15
+      }
+    },
+    "test": {
+      "examples": 100,
+      "files": 10,
+      "file_formats": {
+        "docx": 5,
+        "txt": 5
+      },
+      "negative_examples": 20,
+      "templates": 20,
+      "entity_mentions": {
+        "PERSON": 125,
+        "ADDRESS": 75,
+        "DOCUMENT": 100,
+        "EMAIL": 75,
+        "PHONE": 80
+      },
+      "distinct_entities": {
+        "PERSON": 100,
+        "PHONE": 75,
+        "EMAIL": 75,
+        "ADDRESS": 75,
+        "DOCUMENT": 100
+      },
+      "tags": {
+        "useful_values": 100,
+        "name_inflection": 35,
+        "repeated_entity": 30,
+        "document_like_code": 20,
+        "multiple_people": 20,
+        "contact_like_product_code": 20,
+        "no_pii": 20
+      }
+    }
+  },
+  "checks": {
+    "offsets": true,
+    "json_jsonl_equivalent": true,
+    "registry_consistent": true,
+    "files_match": true,
+    "no_duplicate_texts": true,
+    "templates_disjoint": true,
+    "normalized_templates_disjoint": true,
+    "minimum_test_entities_met": true,
+    "manifest_checksums": true
+  },
+  "model_quality": "not_evaluated"
+}

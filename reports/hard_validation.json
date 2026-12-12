@@ -1,0 +1,28 @@
+{
+  "status": "valid",
+  "version": "1.0",
+  "stats": {
+    "dev": {
+      "examples": 50,
+      "negative_examples": 7,
+      "distinct_entities": {
+        "PERSON": 60,
+        "PHONE": 20,
+        "EMAIL": 14,
+        "ADDRESS": 17,
+        "DOCUMENT": 23
+      }
+    },
+    "test": {
+      "examples": 100,
+      "negative_examples": 11,
+      "distinct_entities": {
+        "PERSON": 125,
+        "PHONE": 62,
+        "EMAIL": 55,
+        "ADDRESS": 53,
+        "DOCUMENT": 52
+      }
+    }
+  }
+}

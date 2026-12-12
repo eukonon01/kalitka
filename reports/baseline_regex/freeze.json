@@ -1,0 +1,10 @@
+{
+  "detector": "baseline.regex_detector:detect",
+  "version": "regex-baseline-1.0",
+  "detector_sha256": "8f90e164508bcb6836d2564173020f6eb63168957bcedd66a27ddb98452d6b53",
+  "dataset_version": "1.1",
+  "dataset_sha256": "6b60092575a569d3d154fd0d2b9725eb1b3e1861953730b84a883407593118f1",
+  "frozen_before_test": true,
+  "tuned_on": "dev",
+  "note": "После прогона на test детектор не менялся."
+}

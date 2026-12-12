@@ -1,0 +1,21 @@
+id,error,label,start,end,text
+sample_0221,false_positive,DOCUMENT,275,286,4677 750112
+sample_0222,false_positive,DOCUMENT,286,297,4714 758031
+sample_0223,false_positive,DOCUMENT,289,300,4751 765950
+sample_0224,false_positive,DOCUMENT,286,297,4788 773869
+sample_0225,false_positive,DOCUMENT,276,287,4825 781788
+sample_0281,false_positive,DOCUMENT,98,109,4897 225252
+sample_0282,false_positive,DOCUMENT,98,109,4934 233171
+sample_0283,false_positive,DOCUMENT,98,109,4971 241090
+sample_0284,false_positive,DOCUMENT,98,109,4508 249009
+sample_0285,false_positive,DOCUMENT,98,109,4545 256928
+sample_0286,false_positive,DOCUMENT,190,201,4582 264847
+sample_0287,false_positive,DOCUMENT,190,201,4619 272766
+sample_0288,false_positive,DOCUMENT,190,201,4656 280685
+sample_0289,false_positive,DOCUMENT,189,200,4693 288604
+sample_0290,false_positive,DOCUMENT,189,200,4730 296523
+sample_0296,false_positive,DOCUMENT,158,169,4952 344037
+sample_0297,false_positive,DOCUMENT,158,169,4989 351956
+sample_0298,false_positive,DOCUMENT,158,169,4526 359875
+sample_0299,false_positive,DOCUMENT,158,169,4563 367794
+sample_0300,false_positive,DOCUMENT,158,169,4600 375713

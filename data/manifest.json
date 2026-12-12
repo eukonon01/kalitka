@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "1.1",
+  "created_on": "2026-11-02",
+  "generator": "scripts/generate_dataset.py",
+  "generation": "deterministic templates; no external corpora or API calls",
+  "entity_types": [
+    "PERSON",
+    "PHONE",
+    "EMAIL",
+    "ADDRESS",
+    "DOCUMENT"
+  ],
+  "examples": 300,
+  "stats": {
+    "dev": {
+      "examples": 200,
+      "files": 20,
+      "file_formats": {
+        "docx": 10,
+        "txt": 10
+      },
+      "negative_examples": 30,
+      "templates": 40,
+      "entity_mentions": {
+        "PERSON": 235,
+        "PHONE": 160,
+        "EMAIL": 150,
+        "ADDRESS": 145,
+        "DOCUMENT": 180
+      },
+      "distinct_entities": {
+        "PERSON": 190,
+        "PHONE": 155,
+        "EMAIL": 150,
+        "ADDRESS": 140,
+        "DOCUMENT": 180
+      },
+      "tags": {
+        "useful_values": 200,
+        "name_inflection": 75,
+        "repeated_entity": 55,
+        "document_like_code": 20,
+        "multiple_people": 25,
+        "no_pii": 30,
+        "contact_like_product_code": 15
+      }
+    },
+    "test": {
+      "examples": 100,
+      "files": 10,
+      "file_formats": {
+        "docx": 5,
+        "txt": 5
+      },
+      "negative_examples": 20,
+      "templates": 20,
+      "entity_mentions": {
+        "PERSON": 125,
+        "ADDRESS": 75,
+        "DOCUMENT": 100,
+        "EMAIL": 75,
+        "PHONE": 80
+      },
+      "distinct_entities": {
+        "PERSON": 100,
+        "PHONE": 75,
+        "EMAIL": 75,
+        "ADDRESS": 75,
+        "DOCUMENT": 100
+      },
+      "tags": {
+        "useful_values": 100,
+        "name_inflection": 35,
+        "repeated_entity": 30,
+        "document_like_code": 20,
+        "multiple_people": 20,
+        "contact_like_product_code": 20,
+        "no_pii": 20
+      }
+    }
+  },
+  "sha256": {
+    "data/dataset.jsonl": "6b60092575a569d3d154fd0d2b9725eb1b3e1861953730b84a883407593118f1",
+    "data/dataset.json": "8c6a3a077cf5a3b24080f76d12b3b6361683b637eeb36942be8e6cc093356c25",
+    "data/registry.csv": "23142e63d87e1dc39bde8e1c6b418ac8d629f6f62459d1f2cd468e5b41976250",
+    "data/files/sample_0001.txt": "c2ccc661e47f58c056e6bcb3744e1953490d7c3c621168389598717092b43abf",
+    "data/files/sample_0006.docx": "a562c3d8512f21e7776c9925c9896e748804b6af92f6c1b8232204f608b2e0cd",
+    "data/files/sample_0011.txt": "45558873967e3741a619f5dc63d00064f953a54a52299dcfa9a777785ea76dba",
+    "data/files/sample_0016.docx": "0631074796c6c1f30ac7a1258e8ba0c269a7fd0ac06822604cf8fea3e512c190",
+    "data/files/sample_0021.txt": "28994ef18e1f6bcd38e4557a6a3cd6c7e358b86d3300656d568c7a995f34acf6",
+    "data/files/sample_0026.docx": "07fab5f9aee4ca9bd11a8b91d9c975636bc515ddd9344e4d8ff972480f9b2bd8",
+    "data/files/sample_0031.txt": "9740bdc4f0a7a3b8918859e8bfc871ee5905d6711a5e354d1bf685c514282a61",
+    "data/files/sample_0036.docx": "92d103da8ec7a772dde85da34bf169ba077c18d6811d8c730c7936daaf170fcf",
+    "data/files/sample_0041.txt": "831d67484f640c3cd27249e8bdb56e7786bae21575fbd2c8374f47859cbd1826",
+    "data/files/sample_0046.docx": "bdbccc3dcac948d9f57c3b15bfad406b8d29fcfa7cfc75f952039fa53e26f987",
+    "data/files/sample_0051.txt": "21b3547e63a3413e2f04c54a56f32c2cfdd2d5b213e1834008d897a2f2d3b295",
+    "data/files/sample_0056.docx": "02eb25a28ec5b4e434e43e6d7182a9b7087cae6d22b10a8f85f76645220c911b",
+    "data/files/sample_0061.txt": "4c4410bc27bb9ede8aef37efe54f09867c18134db76f1b2b492d4eea3084fe4b",
+    "data/files/sample_0066.docx": "cc77fab3c8de9c0023be8d538d825a385e179f8c2b5bde3e39b0bfb1b3e63809",
+    "data/files/sample_0071.txt": "94da775120fcb12ac40f9c99684281d16db7e9db2ac8340fefedf4ca4729f161",
+    "data/files/sample_0076.docx": "36972aa1bded154cdf2f84fd11900e089121b3a5afc481ac92f4dae90548fa08",
+    "data/files/sample_0081.txt": "cb29ee65b072c0a656d0b126ce754b0633d2d4f8e8032bf2c6c3a71a6576807d",
+    "data/files/sample_0086.docx": "1655da3326ef3ed73d9606e08a1ff27a90518a470ccbcb1c63680d0cd3413335",
+    "data/files/sample_0091.txt": "20d12e05670746ad1fa7e171adbdb2d8e4b60f96c70d503af1e629ea76f33123",
+    "data/files/sample_0096.docx": "e7a4b5751c0d3a0d08adb3e12c71dba246f38b606adf3f63e71deeb1ea9994ae",
+    "data/files/sample_0201.txt": "7ec11ba89167c99d6fb753a647b5677c2a30c455d7404705be9a242b6c7a2ec2",
+    "data/files/sample_0206.docx": "25360e9c1df1556f2af49b114071461b261c066eaf863db81f7a5832ee284353",
+    "data/files/sample_0211.txt": "18bc3d8cacaaf3b1f212a3165a6b7cf47964c37c3716dcf873310c5bd38889fd",
+    "data/files/sample_0216.docx": "ebb083411af2dad46c829f1c40a585056c8b4bf3e7f278c1d3b38e701f751ee6",
+    "data/files/sample_0221.txt": "c2224108981322bb052dc3d77fefe1da6daaaa39c9658dae9cdb71515e9d2723",
+    "data/files/sample_0226.docx": "078b92c31953214ce97754fffc6dab8c9077c8b18783a732ecf77ef0865b76ab",
+    "data/files/sample_0231.txt": "68fedf9d26f3d0de43da164be5e285fc5a5e4052add6c8ac7ef12d4ac1567739",
+    "data/files/sample_0236.docx": "8498b8e34614e223b9dc4ea99c1a7d0a0c4657dbefd01bff995b6abc7a75740c",
+    "data/files/sample_0241.txt": "61707aba01fbaaa4c0608390936c07fa184bd73a901bc424b060eb6b81564809",
+    "data/files/sample_0246.docx": "58264770f0f75c4ad4d1bd3d84e2a78688123a35abbc9c8fe328cd09023aae62"
+  }
+}

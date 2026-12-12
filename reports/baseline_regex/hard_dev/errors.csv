@@ -1,0 +1,71 @@
+id,error,label,start,end,text
+hard_dev_001,false_negative,PERSON,13,30,Зарина Ильдаровна
+hard_dev_002,false_negative,PERSON,4,18,ольга смирнова
+hard_dev_003,false_negative,DOCUMENT,53,67,99 02 № 765432
+hard_dev_004,false_negative,PERSON,53,59,Ветров
+hard_dev_005,false_positive,DOCUMENT,22,33,4520 112233
+hard_dev_006,false_negative,PERSON,0,6,Камила
+hard_dev_006,false_negative,ADDRESS,25,43,"ул. Пушкина, 26-14"
+hard_dev_006,false_negative,PERSON,62,68,Рустем
+hard_dev_006,false_positive,ADDRESS,25,40,"ул. Пушкина, 26"
+hard_dev_007,false_negative,PERSON,21,33,ОРЛОВА ДИАНА
+hard_dev_007,false_negative,ADDRESS,86,126,"Г. ИЖЕВСК, УЛ. ПУШКИНСКАЯ, Д. 150, КВ. 3"
+hard_dev_008,false_negative,PERSON,40,55,Нина Аркадьевна
+hard_dev_008,false_negative,PERSON,67,82,Нина Аркадьевна
+hard_dev_008,false_negative,PERSON,110,118,Корнеева
+hard_dev_009,false_positive,PERSON,93,108,Евгения Онегина
+hard_dev_010,false_negative,ADDRESS,43,83,"Екатеринбург, ул. Малышева, 51, оф. 1203"
+hard_dev_010,false_negative,PERSON,96,107,Шилов Денис
+hard_dev_010,false_positive,ADDRESS,57,83,"ул. Малышева, 51, оф. 1203"
+hard_dev_011,false_negative,PERSON,0,3,Саш
+hard_dev_011,false_negative,PERSON,17,21,Димы
+hard_dev_011,false_negative,PERSON,28,32,Катя
+hard_dev_012,false_negative,PERSON,69,75,Ким Е.
+hard_dev_014,false_negative,PERSON,33,45,Анвар Юсупов
+hard_dev_014,false_negative,ADDRESS,54,93,"Москва, Ташкентский проезд, д. 7, кв. 1"
+hard_dev_014,false_positive,ADDRESS,62,93,"Ташкентский проезд, д. 7, кв. 1"
+hard_dev_017,false_negative,PERSON,107,125,Лаврентьев Артемий
+hard_dev_017,false_positive,PHONE,13,24,80012345678
+hard_dev_018,false_negative,PERSON,0,4,Рома
+hard_dev_018,false_negative,DOCUMENT,20,34,834 814 870 29
+hard_dev_018,false_negative,PERSON,74,78,Влад
+hard_dev_019,false_negative,PERSON,43,67,Мамедов Эльчин Гасанович
+hard_dev_020,false_negative,PERSON,0,5,Марат
+hard_dev_021,false_negative,ADDRESS,38,84,"Новосибирск, улица Фрунзе, дом 12, квартира 30"
+hard_dev_021,false_negative,PHONE,124,139,(000) 233-45-67
+hard_dev_021,false_positive,ADDRESS,51,84,"улица Фрунзе, дом 12, квартира 30"
+hard_dev_022,false_negative,PERSON,6,22,кириллу андрееву
+hard_dev_025,false_negative,ADDRESS,33,75,"Санкт-Петербург, ул. Марата, д. 69, оф. 12"
+hard_dev_025,false_positive,ADDRESS,50,75,"ул. Марата, д. 69, оф. 12"
+hard_dev_026,false_negative,PERSON,0,6,Арслан
+hard_dev_026,false_negative,PERSON,36,41,Айдар
+hard_dev_027,false_negative,PERSON,35,40,Лукин
+hard_dev_027,false_negative,PERSON,68,74,Степан
+hard_dev_028,false_negative,ADDRESS,85,112,"Челябинск, ул. Кирова, 4-56"
+hard_dev_028,false_positive,ADDRESS,96,109,"ул. Кирова, 4"
+hard_dev_029,false_negative,PERSON,5,10,Лёшей
+hard_dev_029,false_negative,ADDRESS,26,68,"Московская обл., СНТ «Берёзка», участок 45"
+hard_dev_030,false_negative,PERSON,10,25,Павел Андреевич
+hard_dev_030,false_positive,PERSON,0,25,Уважаемый Павел Андреевич
+hard_dev_031,false_negative,PERSON,97,102,Ко В.
+hard_dev_034,false_negative,PERSON,116,141,Тимофеева Нелли Сергеевна
+hard_dev_035,false_negative,PERSON,39,46,Эльвира
+hard_dev_036,false_negative,PERSON,30,46,Хабибуллин Ринат
+hard_dev_036,false_negative,DOCUMENT,62,72,99 7654321
+hard_dev_036,false_negative,PERSON,74,91,Хабибуллина Лилия
+hard_dev_036,false_negative,DOCUMENT,107,117,99 7654322
+hard_dev_037,false_negative,PERSON,2,16,антона петрова
+hard_dev_037,false_negative,PERSON,83,88,костя
+hard_dev_039,false_negative,PERSON,18,25,Карпова
+hard_dev_040,false_negative,ADDRESS,10,48,"Казань, Ямашева 97, подъезд 3, кв. 120"
+hard_dev_041,false_negative,PERSON,44,59,Захаровой Ирине
+hard_dev_042,false_negative,PERSON,13,33,Валентина Степановна
+hard_dev_043,false_negative,DOCUMENT,54,68,156 299 245 01
+hard_dev_044,false_negative,PERSON,0,3,Ира
+hard_dev_044,false_negative,PERSON,13,17,Паша
+hard_dev_045,false_positive,PERSON,56,68,Анна Павлова
+hard_dev_047,false_negative,PERSON,104,111,Георгий
+hard_dev_048,false_negative,PERSON,15,30,Нгуен Ван Тхань
+hard_dev_048,false_negative,PERSON,59,66,О Ен Хи
+hard_dev_048,false_negative,PERSON,92,102,Пак Сергей
+hard_dev_049,false_negative,ADDRESS,19,56,ул Космонавтов д 18 кв 44 г Волгоград

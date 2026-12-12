@@ -1,0 +1,4 @@
+id,label,kind,text
+hard_test_027,DOCUMENT,full,99 ВК 123456
+hard_test_031,PERSON,partial,Цою Максиму Андреевичу
+hard_test_097,ADDRESS,full,"Тверская, 12, кв. 40"

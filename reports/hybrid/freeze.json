@@ -1,0 +1,29 @@
+{
+  "detector": "hybrid.detector:detect",
+  "version": "hybrid-1.0",
+  "files": {
+    "hybrid/detector.py": "67523d4477962b7baab4ea9904ea60b6ee3e6799c3f2faf6d648900ee7075fde",
+    "hybrid/names.py": "68365257920969d8c0c0e2f769918ecdd1b1760e54b89e49b3d26a0af5963191",
+    "baseline/regex_detector.py": "8f90e164508bcb6836d2564173020f6eb63168957bcedd66a27ddb98452d6b53"
+  },
+  "libraries": {
+    "natasha": "1.6.0",
+    "slovnet": "0.6.0",
+    "navec": "0.10.0",
+    "pymorphy2": "0.9.1",
+    "razdel": "0.5.0"
+  },
+  "datasets": {
+    "data/dataset.jsonl": "6b60092575a569d3d154fd0d2b9725eb1b3e1861953730b84a883407593118f1",
+    "data/hard/hard_dev.jsonl": "15c2d21467d457ec12963f57e7c1b26c6a53879c1419595e9e69daa532d81967",
+    "data/hard/hard_test.jsonl": "16e956267b58fe2ed6c19bd74b103d9785fe1e930717d7d6544f3e320c9fc173"
+  },
+  "tuned_on": [
+    "dev",
+    "hard_dev"
+  ],
+  "frozen_before": [
+    "hard_test"
+  ],
+  "note": "Ошибки базового детектора на test (корпус 1.1) были известны при разработке, поэтому test для гибрида не независим. Независимая оценка: hard_test, один прогон."
+}

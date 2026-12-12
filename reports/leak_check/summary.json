@@ -1,0 +1,39 @@
+{
+  "client": "openai-python",
+  "detector": "hybrid.detector:detect",
+  "requests": 450,
+  "groups": {
+    "corpus": {
+      "texts": 300,
+      "entities": 1325,
+      "full_leaks": 0,
+      "partial_leaks": 0,
+      "preserve_total": 615,
+      "preserve_changed": 0,
+      "round_trip_exact": 300,
+      "master_key_used": 300,
+      "full_leaks_by_type": {}
+    },
+    "hard": {
+      "texts": 150,
+      "entities": 506,
+      "full_leaks": 2,
+      "partial_leaks": 1,
+      "preserve_total": 135,
+      "preserve_changed": 0,
+      "round_trip_exact": 150,
+      "master_key_used": 150,
+      "full_leaks_by_type": {
+        "DOCUMENT": 1,
+        "ADDRESS": 1
+      }
+    }
+  },
+  "gateway_log_contains_source_values": 0,
+  "client_key_seen_by_model": false,
+  "latency_ms_through_gateway": {
+    "p50": 19.7,
+    "p95": 37.8
+  },
+  "scope": "Утечка: значение из разметки (full) или его слово либо число от 3 символов (partial) есть в запросе к модели. Это пропуски и неточные границы детектора."
+}
