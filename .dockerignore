@@ -20,15 +20,15 @@ secrets/
 
 # Данные для оценки и проверок остаются в репозитории, но не нужны в контейнере:
 # шлюз не читает корпус в работе, а через образ его было бы проще утащить.
+# ВНИМАНИЕ: hybrid/ и baseline/ исключать нельзя — это код детектора, и
+# Dockerfile копирует оба каталога. Их отсутствие ломает сборку.
 data/
 reports/
 examples/
 schemas/
 tests/
 scripts/
-baseline/
 evaluation/
-hybrid/
 kalitka_evaluation.ipynb
 SHA256SUMS
 *.pdf

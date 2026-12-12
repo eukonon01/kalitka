@@ -129,6 +129,13 @@ def check_dockerfile():
     check(".dockerignore исключает .git", ".git" in ignore)
     check(".dockerignore исключает .env", ".env" in ignore)
     check(".dockerignore исключает корпус", "data/" in ignore)
+    # Главная ловушка: если .dockerignore исключает каталог, который копирует
+    # Dockerfile, сборка падает с «not found». Проверяем каждую строку COPY.
+    for line in re.findall(r"^COPY (\S+)", text, re.MULTILINE):
+        target = line.rstrip("/").split("/")[0]
+        excluded = [rule for rule in ignore if rule.rstrip("/") == target]
+        check(f"каталог {target} из COPY не исключён в .dockerignore", not excluded,
+              f".dockerignore исключает {target}/, а Dockerfile его копирует: сборка упадёт")
 
 
 def check_compose():
