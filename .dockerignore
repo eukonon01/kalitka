@@ -1,0 +1,42 @@
+# В образ не попадает ничего, что не нужно шлюзу для работы.
+.git
+.github
+.idea
+.vscode
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+.venv
+venv
+
+# Секреты и локальные настройки: в образе их быть не должно.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Данные для оценки и проверок остаются в репозитории, но не нужны в контейнере:
+# шлюз не читает корпус в работе, а через образ его было бы проще утащить.
+# ВНИМАНИЕ: hybrid/ и baseline/ исключать нельзя — это код детектора, и
+# Dockerfile копирует оба каталога. Их отсутствие ломает сборку.
+data/
+reports/
+examples/
+schemas/
+tests/
+scripts/
+evaluation/
+kalitka_evaluation.ipynb
+SHA256SUMS
+*.pdf
+*.png
+*.jpg
+.DS_Store
+
+# Мусор от локальных прогонов
+mock_requests.jsonl
+*.log
+deploy/loadgen/results/

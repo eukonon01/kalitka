@@ -11,7 +11,10 @@
 
 import hashlib
 import hmac
+import json
 import logging
+import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -26,6 +29,48 @@ from .store import InMemoryMappingStore
 from .upstream import OpenAIUpstream, StubUpstream, UpstreamError
 
 log = logging.getLogger("kalitka")
+
+WARMUP_TEXT = "Прогрев детектора: Анна Петрова, 12 марта, +7 912 345 67 89, Москва."
+
+
+class JsonFormatter(logging.Formatter):
+    """Одна строка JSON на запись: журнал удобно читать в docker logs и сборщиках.
+
+    В записи нет текста запроса и значений из таблиц соответствий: только
+    идентификатор клиента в укороченном виде, число масок и служебные поля.
+    """
+
+    def format(self, record):
+        data = {"ts": round(time.time(), 3), "level": record.levelname, "logger": record.name,
+                "message": record.getMessage()}
+        data.update(getattr(record, "fields", {}))
+        if record.exc_info:
+            data["exception"] = record.exc_info[0].__name__
+        return json.dumps(data, ensure_ascii=False)
+
+
+def configure_logging():
+    """JSON в журнал, если его ещё никто не настроил; повторный вызов ничего не ломает."""
+    root = logging.getLogger()
+    if getattr(root, "_kalitka_configured", False):
+        return
+    handler = logging.StreamHandler()
+    handler.setFormatter(JsonFormatter())
+    root.addHandler(handler)
+    root.setLevel(os.environ.get("KALITKA_LOG_LEVEL", "INFO").upper())
+    root._kalitka_configured = True
+
+
+def warmup(masker):
+    """Первый проход детектора загружает модели Natasha: 1-2 с и лишние сотни мегабайт.
+
+    Без прогрева первый запрос клиента ждёт загрузки, а при малом лимите памяти
+    контейнер может упасть на нём. Прогрев делается один раз при старте.
+    """
+    started = time.perf_counter()
+    masker.detect(WARMUP_TEXT)
+    return time.perf_counter() - started
+
 
 # Поля, которые пересылаются модели без изменений: в них нет свободного текста.
 PASSTHROUGH = {"temperature", "top_p", "max_output_tokens", "tool_choice", "parallel_tool_calls", "text", "reasoning", "truncation"}
@@ -49,6 +94,18 @@ class ApiError(Exception):
 def error_response(status, message, param=None, code=None, kind="invalid_request_error"):
     # Формат ошибок как у OpenAI, чтобы SDK показывал понятное сообщение.
     return JSONResponse(status_code=status, content={"error": {"message": message, "type": kind, "param": param, "code": code}})
+
+
+class PreviewRequest(BaseModel):
+    """Текст для страницы демонстрации: найти ПД, заменить масками, показать результат."""
+
+    text: str
+
+
+class PreviewResponse(BaseModel):
+    masked: str
+    counts: dict
+    markers: list
 
 
 class ResponsesRequest(BaseModel):
@@ -97,7 +154,15 @@ def normalize_input(value):
 
 
 def create_app(settings=None, upstream=None, store=None, detect=None):
+    """Собирает приложение. Аргументы нужны тестам: ими подменяют модель, хранилище и детектор."""
     settings = settings or Settings.from_env()
+    configure_logging()
+    problems = settings.problems()
+    if settings.strict and problems:
+        # В боевом режиме лучше не запуститься, чем принимать запросы без защиты.
+        raise RuntimeError("KALITKA_STRICT: небезопасные настройки: " + "; ".join(problems))
+    for problem in problems:
+        log.warning("настройки: %s", problem)
     masker = Masker(detect or load_detector(settings.detector))
     store = store or InMemoryMappingStore(settings.mapping_ttl_seconds, settings.max_sessions)
     if upstream is None:
@@ -108,11 +173,15 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
 
     @asynccontextmanager
     async def lifespan(_):
+        seconds = warmup(masker)
+        log.info("детектор прогрет", extra={"fields": {"detector": settings.detector, "seconds": round(seconds, 3),
+                                                      "warmup_is_stub": type(upstream).__name__ == "StubUpstream"}})
         yield
         if hasattr(upstream, "close"):
             await upstream.close()
 
-    app = FastAPI(title="Kalitka AI gateway", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Kalitka AI gateway", version="0.1.0", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.store, app.state.upstream = settings, store, upstream
 
     @app.exception_handler(ApiError)
@@ -129,6 +198,12 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
     async def upstream_error(_, exc):
         return error_response(exc.status_code, exc.message, None, "upstream_error", "api_error")
 
+    @app.exception_handler(Exception)
+    async def unexpected_error(_, exc):
+        # Внутренняя ошибка: наружу только общий текст, тело запроса в ответ не попадает.
+        log.error("внутренняя ошибка %s", type(exc).__name__)
+        return error_response(500, "Внутренняя ошибка шлюза", None, "internal_error", "api_error")
+
     def authenticate(request):
         header = request.headers.get("authorization", "")
         token = header[7:].strip() if header.lower().startswith("bearer ") else ""
@@ -140,6 +215,58 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
     @app.get("/health")
     async def health():
         return {"status": "ok", "detector": settings.detector, "upstream": upstream.name, "mapping_store": type(store).__name__}
+
+    @app.get("/healthz")
+    async def healthz():
+        """Проба живости для Docker и балансировщика: процесс отвечает и модели загружены."""
+        return {"status": "ok", "detector": settings.detector, "upstream": upstream.name,
+                "sessions": len(store), "strict": settings.strict}
+
+    @app.get("/readyz")
+    async def readyz():
+        """Проба готовности: проверяет модель, когда шлюз настроен на настоящий сервер.
+
+        Заглушка считается готовной всегда: её нечего проверять по сети.
+        """
+        if settings.upstream == "openai" and hasattr(upstream, "ping"):
+            ok, detail = await upstream.ping()
+            if not ok:
+                return JSONResponse(status_code=503, content={"status": "unready", "upstream": detail})
+            return {"status": "ready", "upstream": detail}
+        return {"status": "ready", "upstream": upstream.name}
+
+    if settings.demo_page:
+        from fastapi.responses import HTMLResponse
+        from .demo_page import DEMO_HTML
+
+        @app.get("/demo", response_class=HTMLResponse)
+        async def demo_page():
+            # Статическая страница без подстановки данных: ключ вводится в браузере.
+            return HTMLResponse(DEMO_HTML)
+
+        @app.post("/v1/preview")
+        async def preview(body: PreviewRequest, request: Request):
+            """Показать, что уйдёт модели: текст с масками и число замен по типам.
+
+            Исходные значения не возвращаются даже в режиме restore: страница
+            демонстрации не должна становиться способом выгрузить чужую таблицу.
+            """
+            tenant = authenticate(request)
+            text = body.text
+            if len(text) > settings.max_input_chars:
+                raise ApiError(413, f"Слишком длинный текст: {len(text)} символов при пределе "
+                                    f"{settings.max_input_chars}", "text", "input_too_long")
+            session = uuid.uuid4().hex
+            table = store.get_or_create(tenant, session)
+            try:
+                masked, counts = masker.mask(text, table)
+                markers = [{"marker": marker, "label": marker.rsplit("_", 1)[0]}
+                           for marker in sorted(table.by_marker,
+                                                key=lambda m: (m.rsplit("_", 1)[0], int(m.rsplit("_", 1)[1])))]
+                return {"masked": masked, "counts": counts, "markers": markers}
+            finally:
+                # Таблица предпросмотра живёт один запрос: значения не остаются в памяти.
+                store.drop(tenant, session)
 
     @app.post("/v1/responses")
     async def create_response(body: ResponsesRequest, request: Request):
@@ -181,16 +308,28 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
             for tool in tools:
                 if isinstance(tool.get("description"), str):
                     slots.append((tool, "description", tool["description"]))
+            total = sum(len(value) for _, _, value in slots)
+            if total > settings.max_input_chars:
+                raise ApiError(413, f"Слишком длинный текст: {total} символов при пределе {settings.max_input_chars}. "
+                                    "Сократите input или увеличьте KALITKA_MAX_INPUT_CHARS", "input", "input_too_long")
+            started = time.perf_counter()
             masked, counts = masker.mask_many([value for _, _, value in slots], table)
             for (target, key, _), value in zip(slots, masked):
                 target[key] = value
             payload["input"] = messages
             if tools:
                 payload["tools"] = tools
-            # В журнал попадают только количества, без текста.
-            log.info("responses tenant=%s masked=%s mode=%s", tenant[:8], counts, mode)
+            # В журнал попадают только количества, без текста запроса.
+            log.info("запрос замаскирован", extra={"fields": {
+                "tenant": tenant[:8], "masked_by_type": counts, "characters": total, "mode": mode,
+                "mask_ms": round((time.perf_counter() - started) * 1000, 1)}})
 
-            result = await upstream.create(payload)
+            try:
+                result = await upstream.create(payload)
+            except UpstreamError as exc:
+                # Тело ответа модели в журнал не попадает: там может быть текст запроса.
+                log.warning("модель вернула ошибку", extra={"fields": {"tenant": tenant[:8], "status": exc.status_code}})
+                raise
             if mode == "restore":
                 for item in result.get("output", []):
                     if item.get("type") == "message":
@@ -199,7 +338,8 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
                                 part["text"] = masker.unmask(part["text"], table)
                 if isinstance(result.get("instructions"), str):
                     result["instructions"] = masker.unmask(result["instructions"], table)
-            headers = {"X-Kalitka-Masked": str(sum(counts.values()))}
+            headers = {"X-Kalitka-Masked": str(sum(counts.values())),
+                       "X-Kalitka-Duration-Ms": str(round((time.perf_counter() - started) * 1000))}
             if session_header:
                 headers["X-Kalitka-Session"] = session_header
             return JSONResponse(result, headers=headers)

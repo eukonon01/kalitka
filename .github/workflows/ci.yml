@@ -1,0 +1,121 @@
+# Непрерывная проверка: данные, детекторы, шлюз и файлы деплоя.
+#
+# Каждый шаг соответствует командам из README; если что-то ломается, красным
+# становится именно тот этап, который сломался.
+
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Данные, детекторы и шлюз (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            deploy/requirements.lock
+            service/requirements-dev.txt
+
+      - name: Зависимости (те же версии, что в образе)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary=:all: --no-binary=docopt -r deploy/requirements.lock
+          python -m pip install pytest "openai>=1.40"
+
+      - name: Валидация корпуса и сложной выборки
+        run: |
+          python -m evaluation.validate
+          python -m evaluation.validate_hard
+
+      - name: Тесты детекторов и метрик
+        run: python -m unittest discover -s tests
+
+      - name: Тесты шлюза
+        run: python -m pytest service/tests -q
+
+      - name: Проверка файлов деплоя
+        run: python -m service.deploy_check
+
+      - name: Контрольная оценка детектора (пороги кейса)
+        run: |
+          python -m evaluation.predict --detector hybrid.detector:detect \
+            --data data/hard/hard_test.jsonl --split test --output /tmp/pred.jsonl
+          python -m evaluation.evaluate --gold data/hard/hard_test.jsonl \
+            --predictions /tmp/pred.jsonl --split test --output /tmp/metrics --require-thresholds
+
+  image:
+    name: Сборка образа и проверка внутри
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Сборка
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: kalitka-gateway:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: В образе нет корпуса и отчётов
+        run: |
+          docker run --rm --entrypoint python kalitka-gateway:ci -c "
+          import pathlib, sys
+          forbidden = [p for p in pathlib.Path('/app').rglob('*') if p.name in {'data', 'reports', 'tests'} and p.is_dir()]
+          print('запрещённые каталоги:', forbidden)
+          sys.exit(1 if forbidden else 0)
+          "
+
+      - name: Образ работает не от root
+        run: docker run --rm --entrypoint id kalitka-gateway:ci
+
+      - name: Шлюз поднимается и отвечает в демо-режиме
+        run: |
+          docker run -d --name kalitka-ci -p 8000:8000 kalitka-gateway:ci
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8000/healthz; then break; fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8000/readyz
+          python - <<'PY'
+          import json, urllib.request
+          body = json.dumps({"model": "m", "input": "Напиши Анне Петровой на anna@example.com"}).encode()
+          request = urllib.request.Request("http://127.0.0.1:8000/v1/responses", data=body,
+                                           headers={"Content-Type": "application/json", "Authorization": "Bearer ci"})
+          reply = json.loads(urllib.request.urlopen(request, timeout=30).read())
+          text = reply["output"][0]["content"][0]["text"]
+          assert "ЗАГЛУШКА" not in text and "Заглушка получила" in text, text
+          assert "PERSON_1" not in text and "Анне Петровой" in text, text
+          print("демо-ответ в порядке")
+          PY
+
+      - name: Строгий режим не пускает на стенд без ключей
+        run: |
+          if docker run --rm -e KALITKA_STRICT=1 -e KALITKA_CLIENT_KEYS= kalitka-gateway:ci; then
+            echo "контейнер не должен был запуститься со строгими настройками и пустыми ключами" && exit 1
+          fi
+
+      - name: Журнал контейнера
+        if: always()
+        run: docker logs kalitka-ci || true

@@ -8,6 +8,13 @@ def _keys(value):
     return frozenset(k.strip() for k in value.split(",") if k.strip())
 
 
+def _flag(value, default=False):
+    """Булево значение из переменной окружения: 1/true/yes/on."""
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 @dataclass(frozen=True)
 class Settings:
     # Детектор в формате module:function, тот же контракт, что у evaluation.predict.
@@ -25,6 +32,15 @@ class Settings:
     max_sessions: int = 10_000
     # restore: вернуть исходные данные на место; masked: отдать текст с масками.
     default_mode: str = "restore"
+    # Верхняя граница длины всех текстовых полей запроса. Детектор обрабатывает
+    # текст за один проход, и очень большой запрос занимает процесс надолго.
+    max_input_chars: int = 200_000
+    # Боевой режим: сервис без ключей клиентов и без настоящей модели не стартует.
+    # В режиме разработки (false) принимается любой токен и работает заглушка.
+    strict: bool = False
+    # Страница /demo для наглядной демонстрации. По умолчанию выключена:
+    # на стенде её быть не должно. Ключ клиента в неё вводится вручную.
+    demo_page: bool = False
 
     @classmethod
     def from_env(cls):
@@ -39,4 +55,24 @@ class Settings:
             mapping_ttl_seconds=int(env.get("KALITKA_MAPPING_TTL_SECONDS", cls.mapping_ttl_seconds)),
             max_sessions=int(env.get("KALITKA_MAX_SESSIONS", cls.max_sessions)),
             default_mode=env.get("KALITKA_DEFAULT_MODE", cls.default_mode),
+            max_input_chars=int(env.get("KALITKA_MAX_INPUT_CHARS", cls.max_input_chars)),
+            strict=_flag(env.get("KALITKA_STRICT"), cls.strict),
+            demo_page=_flag(env.get("KALITKA_DEMO_PAGE"), cls.demo_page),
         )
+
+    def problems(self):
+        """Небезопасные сочетания настроек для боевого режима."""
+        found = []
+        if self.strict and not self.client_keys:
+            found.append("KALITKA_CLIENT_KEYS пуст: любой клиент прошёл бы авторизацию")
+        if self.strict and self.upstream != "openai":
+            found.append("KALITKA_UPSTREAM не openai: заглушка не заменяет настоящую модель")
+        if self.strict and self.upstream == "openai" and not self.upstream_api_key:
+            found.append("KALITKA_UPSTREAM_API_KEY пуст: модели нечем авторизоваться")
+        if self.default_mode not in ("restore", "masked"):
+            found.append("KALITKA_DEFAULT_MODE: допустимо restore или masked")
+        if self.mapping_ttl_seconds <= 0:
+            found.append("KALITKA_MAPPING_TTL_SECONDS должен быть больше нуля")
+        if self.max_input_chars <= 0:
+            found.append("KALITKA_MAX_INPUT_CHARS должен быть больше нуля")
+        return found
