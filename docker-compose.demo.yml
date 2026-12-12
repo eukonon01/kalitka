@@ -22,10 +22,11 @@ services:
         condition: service_started
 
   mock-llm:
+    # ВАЖНО: своего build здесь быть не должно. Образ kalitka-gateway из
+    # docker-compose.yml — единственный; второй build с тем же image даёт
+    # ошибку «image already exists». Заглушка использует тот же образ,
+    # но запускает другой модуль через entrypoint.
     image: kalitka-gateway:0.1.0
-    build:
-      context: .
-      dockerfile: Dockerfile
     entrypoint: ["python", "-m", "uvicorn", "service.mock_llm:app", "--host", "0.0.0.0", "--port", "9000"]
     environment:
       KALITKA_MOCK_LOG: /tmp/mock_requests.jsonl

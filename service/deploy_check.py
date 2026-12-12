@@ -206,6 +206,15 @@ def check_compose():
     check("ограничение журналов по размеру", 'max-size: "10m"' in text)
     check("демо-конфигурация включает строгий режим", 'KALITKA_STRICT: "1"' in demo)
     check("демо-модель доступна только по внутренней сети", "ports:" not in demo.split("mock-llm:")[1])
+    # Два сервиса с одним image и своими build ломают сборку: compose пытается
+    # собрать один и тот же тег дважды и падает с «image already exists».
+    images = re.findall(r"^\s+image:\s*(\S+)", text + "\n" + demo, re.MULTILINE)
+    built = re.findall(r"^\s+build:", text + "\n" + demo, re.MULTILINE)
+    duplicates = {name for name in images if images.count(name) > 1 and len(built) > 1}
+    check("нет двух сервисов, собирающих один тег", not duplicates,
+          f"тег собирается дважды: {sorted(duplicates)}: у второго сервиса уберите build")
+    check("заглушка использует готовый образ без своего build",
+          "build:" not in demo.split("mock-llm:")[1])
 
     caddy = read("deploy/Caddyfile")
     check("прокси закрывает служебные адреса", "/healthz" in caddy and "404" in caddy)
