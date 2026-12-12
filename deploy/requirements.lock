@@ -1,46 +1,55 @@
-# Зафиксированные версии для образа шлюза. Проверено на Python 3.10 и 3.11
-# (все пакеты либо чистый Python, либо имеют колесо под cp310/cp311 manylinux).
+# Зафиксированные версии для образа шлюза. Резолв сделан под **Python 3.10** —
+# именно он стоит в образе (`FROM python:3.10-slim`).
 #
-# Почему не requirements-hybrid.txt: `natasha==1.6.0` без ограничений тянет numpy
-# последней версии. Колесо numpy под Python 3.10 собирается только начиная с
-# 1.23, а старые версии numpy под 3.10 могут требовать компиляции; поэтому numpy
-# здесь закреплён на 1.26.4, последней версии ветки 1.26 с колесами для 3.10–3.12.
-# Пересобрать: pip install -r deploy/requirements.lock
+# Почему Python 3.10, а не 3.11. Ветка fastapi 0.168 и starlette 1.10 требуют
+# Python >= 3.11. Если резолвить лок-файл на 3.11, сборка образа падает:
+#   ERROR: Could not find a version that satisfies the requirement fastapi==0.168.0
+# Поэтому версии подобраны под 3.10 и проверены попыткой установки под 3.10.
+#
+# Почему не requirements-hybrid.txt. `natasha==1.6.0` без ограничений тянет
+# numpy последней версии; здесь numpy закреплён на 1.26.4 — последней версии
+# ветки 1.26 с колёсами для 3.10–3.12. setuptools закреплён намеренно: от него
+# зависит pymorphy2 (ищет словари через pkg_resources), а в setuptools 81+
+# модуль pkg_resources удалён.
 #
 # Установка (см. Dockerfile и CI):
 #   pip install --only-binary=:all: --no-binary=docopt -r deploy/requirements.lock
 # --only-binary=:all: не даёт собрать C-расширения из исходников, а docopt
 # публикуется только исходником (чистый Python, сборка не нужна).
+#
+# Пересобрать после смены ограничений:
+#   uv pip compile <входной файл> --python-version 3.10 --only-binary=:all: \
+#       --no-binary=docopt --no-annotate --no-header -o deploy/requirements.lock
 
-fastapi==0.168.0
-starlette==1.10.0
-pydantic==2.14.4
-pydantic_core==2.50.5
+annotated-doc==0.0.6
 annotated-types==0.8.0
-annotated-doc==0.0.7
-typing-inspection==0.4.5
-typing_extensions==4.16.0
-uvicorn==0.56.0
-httpx==0.29.0
-httpcore==1.0.9
-h11==0.16.0
 anyio==4.16.0
-idna==3.22
-sniffio==1.3.1
 certifi==2026.11.20
 click==8.5.1
-
-# Гибридный детектор: Natasha и её модель
-natasha==1.6.0
-navec==0.10.0
-slovnet==0.6.0
-razdel==0.5.0
-yargy==0.16.0
-ipymarkup==0.9.0
-intervaltree==3.2.1
-sortedcontainers==2.4.0
-numpy==1.26.4
-pymorphy2==0.9.1
-pymorphy2-dicts-ru==2.4.417127.4579844
 DAWG-Python==0.7.2
 docopt==0.6.2
+exceptiongroup==1.3.2
+fastapi==0.162.5
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+intervaltree==3.2.1
+ipymarkup==0.9.0
+natasha==1.6.0
+navec==0.10.0
+numpy==1.26.4
+opentelemetry-api==1.46.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+pymorphy2==0.9.1
+pymorphy2-dicts-ru==2.4.417127.4579844
+razdel==0.5.0
+setuptools==80.10.2
+slovnet==0.6.0
+sortedcontainers==2.4.0
+starlette==1.7.0
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.54.0
+yargy==0.16.0

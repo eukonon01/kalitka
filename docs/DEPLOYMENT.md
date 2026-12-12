@@ -178,10 +178,25 @@ print(reply.output_text)      # исходные данные на месте
 защищает процесс от случайного или намеренного огромного запроса, а
 `--limit-concurrency` в entrypoint — от пачки параллельных.
 
-**Почему лок-файл, а не `requirements-hybrid.txt`.** `natasha==1.6.0` без
-ограничений ставит numpy последней версии, а для Python 3.10 колесо старой
-ветки numpy 1.x есть только до 1.26.4. Лок-файл закрепляет `numpy==1.26.4` и
-все остальные версии, поэтому в CI и в образе стоит одно и то же.
+**Почему лок-файл собран под Python 3.10.** В образе `python:3.10-slim`, а
+ветка `fastapi 0.168` / `starlette 1.10` требует Python 3.11+. Если резолвить
+зависимости на 3.11, сборка образа падает с `No matching distribution found for
+fastapi==0.168.0`. Поэтому лок-файл собран командой
+
+```bash
+uv pip compile req.in --python-version 3.10 --only-binary=:all: \
+    --no-binary=docopt --no-annotate --no-header -o deploy/requirements.lock
+```
+
+и закрепляет `fastapi==0.162.5`, `starlette==1.7.0`, `uvicorn==0.54.0`,
+`numpy==1.26.4`. `python -m service.deploy_check` сверяет каждую версию с
+метаданными PyPI для 3.10: если версия не подходит, проверка падает и называет
+пакет — так ошибка видна до сборки, а не после.
+
+`natasha==1.6.0` без ограничений ставит numpy последней версии, а для Python 3.10
+колесо старой ветки numpy 1.x есть только до 1.26.4. `setuptools` закреплён на
+`80.10.2`: от него зависит `pymorphy2` (ищет словари через `pkg_resources`),
+а в setuptools 81+ этот модуль удалён.
 
 **Установка без компиляции.** `pip install --only-binary=:all:` не даёт собрать
 C-расширения из исходников: под cp310 колёса есть у numpy, pydantic-core и

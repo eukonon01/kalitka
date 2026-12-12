@@ -107,6 +107,59 @@ def check_lock():
     check("docopt установлен", version("docopt") is not None)
 
 
+def pypi_compatible(package, version, python="3.10"):
+    """Есть ли у версии пакета файл или метаданные, подходящие для python.
+
+    Проверяются requires_python и имена файлов: колесо cp311 без файлов
+    для cp310 и без universal-колеса не годится для образа на 3.10.
+    Без сети проверка пропускается, чтобы deploy_check работал офлайн.
+    """
+    import json
+    import urllib.error
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"https://pypi.org/pypi/{package}/{version}/json", timeout=10) as reply:
+            data = json.load(reply)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+    requires = data["info"].get("requires_python") or ""
+    if requires:
+        try:
+            from packaging.specifiers import SpecifierSet
+            if python not in SpecifierSet(requires):
+                return False
+        except ImportError:
+            pass
+    files = data.get("urls") or []
+    if not any(f["filename"].endswith(".whl") for f in files):
+        return None  # только исходник: ставится в исключении --no-binary
+    tag = "cp3" + python.split(".")[1]
+    for item in files:
+        name = item["filename"]
+        if not name.endswith(".whl"):
+            continue
+        if "py3-none-any" in name or "py2.py3-none-any" in name or tag in name or "cp310" in name:
+            return True
+    return False
+
+
+def check_python310_compatibility():
+    print("Совместимость лок-файла с Python 3.10 (как в образе)")
+    lock = read("deploy/requirements.lock")
+    pinned = re.findall(r"^([A-Za-z0-9_.-]+)==([^\s#]+)$", lock, re.MULTILINE)
+    unsupported, skipped = [], 0
+    for name, version in pinned:
+        ok = pypi_compatible(name, version)
+        if ok is None:
+            skipped += 1
+        elif not ok:
+            unsupported.append(f"{name}=={version}")
+    check("все версии ставятся под Python 3.10", not unsupported,
+          "не подходят для 3.10: " + ", ".join(unsupported) + ". Пересоберите лок-файл с --python-version 3.10")
+    if skipped:
+        print(f"       (пропущено {skipped}: нет сети, только исходник или пакет без метаданных)")
+
+
 def check_dockerfile():
     print("Dockerfile")
     text = read("Dockerfile")
@@ -225,6 +278,7 @@ def main():
     check_files()
     check_shell()
     check_lock()
+    check_python310_compatibility()
     check_dockerfile()
     check_compose()
     check_strict_mode()
