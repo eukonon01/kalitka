@@ -14,7 +14,7 @@ PIP := $(PYTHON) -m pip
 LOCK := deploy/requirements.lock
 
 .DEFAULT_GOAL := help
-.PHONY: help install run demo up down logs test test-data test-service \
+.PHONY: help install run demo demo-local up down logs test test-data test-service \
         test-deploy validate evaluate leak_check check image clean
 
 help:  ## Показать все команды
@@ -32,8 +32,11 @@ install:  ## Поставить зависимости для запуска и 
 run:  ## Шлюз локально: заглушка модели, любой токен, порт $(PORT)
 	KALITKA_UPSTREAM=stub $(PYTHON) -m uvicorn service.app.main:app --host 127.0.0.1 --port $(PORT)
 
-demo:  ## Демонстрация в Docker: без ключей и без настоящей модели
+demo:  ## Демонстрация в Docker + страница http://127.0.0.1:8000/demo
 	docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+
+demo-local:  ## Страница /demo без Docker: заглушка модели, ключ demo-client-token
+	KALITKA_DEMO_PAGE=1 $(PYTHON) -m uvicorn service.app.main:app --host 127.0.0.1 --port $(PORT)
 
 up:  ## Стенд в Docker по .env (нужны KALITKA_UPSTREAM_API_KEY и KALITKA_CLIENT_KEYS)
 	docker compose up -d --build

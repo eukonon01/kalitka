@@ -206,6 +206,8 @@ def check_compose():
     check("ограничение журналов по размеру", 'max-size: "10m"' in text)
     check("демо-конфигурация включает строгий режим", 'KALITKA_STRICT: "1"' in demo)
     check("демо-модель доступна только по внутренней сети", "ports:" not in demo.split("mock-llm:")[1])
+    check("страница /demo включена в демо-профиле", 'KALITKA_DEMO_PAGE: "1"' in demo)
+    check("страница /demo по умолчанию выключена", "KALITKA_DEMO_PAGE:-0" in text)
     # Два сервиса с одним image и своими build ломают сборку: compose пытается
     # собрать один и тот же тег дважды и падает с «image already exists».
     images = re.findall(r"^\s+image:\s*(\S+)", text + "\n" + demo, re.MULTILINE)
@@ -251,6 +253,32 @@ def check_strict_mode():
           result.returncode == 0 and "app ok" in result.stdout, result.stderr[-300:])
 
 
+def check_demo_page():
+    print("Страница демонстрации /demo")
+    from fastapi.testclient import TestClient
+    from service.app.config import Settings
+    from service.app.demo_page import DEMO_HTML
+    from service.app.main import create_app
+    from service.app.upstream import StubUpstream
+
+    check("страница без внешних ресурсов (работает офлайн)",
+          not re.search(r'(src|href)="https?://', DEMO_HTML))
+    check("ключ не зашит в страницу значением по умолчанию", "|| \"demo-client-token\"" not in DEMO_HTML)
+    check("страница не показывает исходные значения", "Анна Петрова" not in DEMO_HTML)
+
+    client = TestClient(create_app(settings=Settings(demo_page=True), upstream=StubUpstream()))
+    page = client.get("/demo")
+    preview = client.post("/v1/preview", json={"text": "Письмо для Анны Петровой, anna@example.com"},
+                          headers={"Authorization": "Bearer t"})
+    check("GET /demo отдаёт страницу", page.status_code == 200 and "<!doctype html>" in page.text)
+    check("POST /v1/preview отдаёт только маски",
+          preview.status_code == 200 and "PERSON_1" in preview.json()["masked"]
+          and "Анна Петрова" not in preview.text and "anna@example.com" not in preview.text)
+    off = TestClient(create_app(settings=Settings(), upstream=StubUpstream()))
+    check("при выключенной странице /demo и /v1/preview дают 404",
+          off.get("/demo").status_code == 404 and off.post("/v1/preview", json={"text": "x"}).status_code == 404)
+
+
 def check_runtime():
     print("Пробы и заглушка модели")
     env = dict(os.environ, KALITKA_DETECTOR="baseline.regex_detector:detect")
@@ -291,6 +319,7 @@ def main():
     check_dockerfile()
     check_compose()
     check_strict_mode()
+    check_demo_page()
     check_runtime()
     failed = [r for r in results if not r["ok"]]
     report = {"checks": len(results), "failed": len(failed), "results": results}

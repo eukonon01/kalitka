@@ -270,3 +270,38 @@ def test_internal_error_does_not_echo_request():
     client = TestClient(create_app(settings=Settings(), upstream=Broken()), raise_server_exceptions=False)
     reply = client.post("/v1/responses", json={"model": "m", "input": "тел. +7 912 345 67 89"})
     assert reply.status_code == 500 and "912" not in reply.text and reply.json()["error"]["code"] == "internal_error"
+
+
+def test_demo_page_is_off_by_default():
+    client = TestClient(create_app(settings=Settings(), upstream=StubUpstream()))
+    assert client.get("/demo").status_code == 404
+    assert client.post("/v1/preview", json={"text": "Анна Петрова"}).status_code == 404
+
+
+def test_demo_page_and_preview_show_masks_only():
+    client = TestClient(create_app(settings=Settings(demo_page=True), upstream=StubUpstream()))
+    page = client.get("/demo")
+    assert page.status_code == 200 and "<!doctype html>" in page.text
+    # Страница статическая: мастер-ключ в неё не попадает, а после запроса она не меняется.
+    assert "master" not in page.text.lower() or "master-key" not in page.text
+    before = page.text
+
+    reply = client.post("/v1/preview", json={"text": TEXT}, headers={"Authorization": "Bearer t"})
+    assert reply.status_code == 200
+    assert "PERSON_1" in reply.json()["masked"] and "PHONE_1" in reply.json()["masked"]
+    # Исходные значения не отдаются даже в ответе предпросмотра.
+    for value in PII:
+        assert value not in reply.text
+    # Таблица предпросмотра не остаётся в памяти.
+    assert len(client.app.state.store) == 0
+    # Данные запроса не попадают на страницу: она отдаётся одна и та же.
+    assert client.get("/demo").text == before
+
+
+def test_preview_requires_key_and_respects_limit():
+    client = TestClient(create_app(settings=Settings(demo_page=True, client_keys=frozenset({"secret"})), upstream=StubUpstream()))
+    assert client.post("/v1/preview", json={"text": "Анна Петрова"}).status_code == 401
+    ok = client.post("/v1/preview", json={"text": "Анна Петрова"}, headers={"Authorization": "Bearer secret"})
+    assert ok.status_code == 200 and "PERSON_1" in ok.json()["masked"]
+    long = client.post("/v1/preview", json={"text": "Анна Петрова " * 20000}, headers={"Authorization": "Bearer secret"})
+    assert long.status_code == 413

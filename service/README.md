@@ -63,6 +63,7 @@ KALITKA_UPSTREAM=openai KALITKA_UPSTREAM_API_KEY=sk-... KALITKA_CLIENT_KEYS=toke
 | `KALITKA_MAX_INPUT_CHARS` | `200000` | Предел длины всех текстов запроса; выше — ошибка 413 |
 | `KALITKA_STRICT` | `0` | `1`: не стартовать без ключей клиентов, настоящей модели и мастер-ключа |
 | `KALITKA_LOG_LEVEL` | `INFO` | Уровень журнала; записи — одна строка JSON без текста запроса |
+| `KALITKA_DEMO_PAGE` | `0` | `1` — включить страницу `/demo` и `POST /v1/preview` |
 
 Заголовок `X-Kalitka-Session` сохраняет одинаковые маски между запросами клиента.
 Без него таблица живёт один запрос. Почему таблицы хранятся в памяти, описано

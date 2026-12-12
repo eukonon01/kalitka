@@ -31,6 +31,7 @@ services:
       KALITKA_MAX_INPUT_CHARS: ${KALITKA_MAX_INPUT_CHARS:-200000}
       KALITKA_DEFAULT_MODE: ${KALITKA_DEFAULT_MODE:-restore}
       KALITKA_STRICT: ${KALITKA_STRICT:-0}
+      KALITKA_DEMO_PAGE: ${KALITKA_DEMO_PAGE:-0}
       KALITKA_LOG_LEVEL: ${KALITKA_LOG_LEVEL:-INFO}
       KALITKA_WORKERS: "1"
     # По умолчанию порт открыт только на loopback: без TLS наружу не смотрит.

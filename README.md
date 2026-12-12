@@ -108,10 +108,22 @@ KALITKA_DOMAIN=gateway.example.com docker compose --profile proxy up -d --build
 Клиенту остаётся поменять адрес и ключ: `OpenAI(base_url="http://localhost:8000/v1",
 api_key="<токен клиента>")`. Клиентские библиотеки нейросетей при этом не меняются.
 
+### Посмотреть работу глазами
+
+`make demo` поднимает ещё и страницу **http://localhost:8000/demo**: текст клиента,
+что ушло модели (только маски), ответ модели и что получил клиент. Ключ вводится
+в поле — в демо-режиме это `demo-client-token`. Страница статическая: данных и
+ключей в ней нет, запросы идут теми же эндпоинтами, что у обычного клиента.
+
+Для локального запуска без Docker: `KALITKA_DEMO_PAGE=1 make run`. По умолчанию
+страница выключена (`KALITKA_DEMO_PAGE=0`): на стенде её быть не должно.
+Предпросмотр масок (`POST /v1/preview`) отдаёт только текст с масками — исходные
+значения не возвращаются даже в режиме `restore`.
+
 Проверка самих файлов деплоя без Docker (работает в песочнице и в CI):
 
 ```bash
-python -m service.deploy_check      # 81 проверка, отчёт в reports/deploy_check.json
+python -m service.deploy_check      # 91 проверка, отчёт в reports/deploy_check.json
 ```
 
 Что закреплено в образе: Python 3.10, версии из `deploy/requirements.lock`

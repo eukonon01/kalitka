@@ -17,6 +17,8 @@ services:
       KALITKA_UPSTREAM_API_KEY: demo-master-key
       KALITKA_CLIENT_KEYS: demo-client-token
       KALITKA_STRICT: "1"
+      # Страница http://localhost:8000/demo для наглядной демонстрации.
+      KALITKA_DEMO_PAGE: "1"
     depends_on:
       mock-llm:
         condition: service_started

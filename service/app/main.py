@@ -96,6 +96,18 @@ def error_response(status, message, param=None, code=None, kind="invalid_request
     return JSONResponse(status_code=status, content={"error": {"message": message, "type": kind, "param": param, "code": code}})
 
 
+class PreviewRequest(BaseModel):
+    """Текст для страницы демонстрации: найти ПД, заменить масками, показать результат."""
+
+    text: str
+
+
+class PreviewResponse(BaseModel):
+    masked: str
+    counts: dict
+    markers: list
+
+
 class ResponsesRequest(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -222,6 +234,39 @@ def create_app(settings=None, upstream=None, store=None, detect=None):
                 return JSONResponse(status_code=503, content={"status": "unready", "upstream": detail})
             return {"status": "ready", "upstream": detail}
         return {"status": "ready", "upstream": upstream.name}
+
+    if settings.demo_page:
+        from fastapi.responses import HTMLResponse
+        from .demo_page import DEMO_HTML
+
+        @app.get("/demo", response_class=HTMLResponse)
+        async def demo_page():
+            # Статическая страница без подстановки данных: ключ вводится в браузере.
+            return HTMLResponse(DEMO_HTML)
+
+        @app.post("/v1/preview")
+        async def preview(body: PreviewRequest, request: Request):
+            """Показать, что уйдёт модели: текст с масками и число замен по типам.
+
+            Исходные значения не возвращаются даже в режиме restore: страница
+            демонстрации не должна становиться способом выгрузить чужую таблицу.
+            """
+            tenant = authenticate(request)
+            text = body.text
+            if len(text) > settings.max_input_chars:
+                raise ApiError(413, f"Слишком длинный текст: {len(text)} символов при пределе "
+                                    f"{settings.max_input_chars}", "text", "input_too_long")
+            session = uuid.uuid4().hex
+            table = store.get_or_create(tenant, session)
+            try:
+                masked, counts = masker.mask(text, table)
+                markers = [{"marker": marker, "label": marker.rsplit("_", 1)[0]}
+                           for marker in sorted(table.by_marker,
+                                                key=lambda m: (m.rsplit("_", 1)[0], int(m.rsplit("_", 1)[1])))]
+                return {"masked": masked, "counts": counts, "markers": markers}
+            finally:
+                # Таблица предпросмотра живёт один запрос: значения не остаются в памяти.
+                store.drop(tenant, session)
 
     @app.post("/v1/responses")
     async def create_response(body: ResponsesRequest, request: Request):

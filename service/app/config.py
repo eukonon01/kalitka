@@ -38,6 +38,9 @@ class Settings:
     # Боевой режим: сервис без ключей клиентов и без настоящей модели не стартует.
     # В режиме разработки (false) принимается любой токен и работает заглушка.
     strict: bool = False
+    # Страница /demo для наглядной демонстрации. По умолчанию выключена:
+    # на стенде её быть не должно. Ключ клиента в неё вводится вручную.
+    demo_page: bool = False
 
     @classmethod
     def from_env(cls):
@@ -54,6 +57,7 @@ class Settings:
             default_mode=env.get("KALITKA_DEFAULT_MODE", cls.default_mode),
             max_input_chars=int(env.get("KALITKA_MAX_INPUT_CHARS", cls.max_input_chars)),
             strict=_flag(env.get("KALITKA_STRICT"), cls.strict),
+            demo_page=_flag(env.get("KALITKA_DEMO_PAGE"), cls.demo_page),
         )
 
     def problems(self):
