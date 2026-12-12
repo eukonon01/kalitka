@@ -1,0 +1,43 @@
+# Демонстрация без настоящей модели: шлюз обращается по сети к заглушке,
+# которая притворяется OpenAI-совместимым сервером и пишет каждый запрос в журнал.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml exec mock-llm \
+#       cat /tmp/mock_requests.jsonl        # видно, что ушло «модели»
+#
+# Так проверяется тот же путь, что и в service/leak_check.py: настоящий HTTP,
+# официальный SDK и заглушка вместо модели. Ключи здесь игрушечные, наружу
+# ничего не уходит.
+
+services:
+  gateway:
+    environment:
+      KALITKA_UPSTREAM: openai
+      KALITKA_UPSTREAM_BASE_URL: http://mock-llm:9000/v1
+      KALITKA_UPSTREAM_API_KEY: demo-master-key
+      KALITKA_CLIENT_KEYS: demo-client-token
+      KALITKA_STRICT: "1"
+    depends_on:
+      mock-llm:
+        condition: service_started
+
+  mock-llm:
+    image: kalitka-gateway:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["python", "-m", "uvicorn", "service.mock_llm:app", "--host", "0.0.0.0", "--port", "9000"]
+    environment:
+      KALITKA_MOCK_LOG: /tmp/mock_requests.jsonl
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

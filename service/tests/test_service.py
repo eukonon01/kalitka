@@ -1,5 +1,6 @@
 """Проверки каркаса шлюза. Запуск из каталога kalitka_dataset: python -m pytest service/tests -q"""
 
+import hashlib
 import json
 
 import httpx
@@ -214,3 +215,58 @@ def test_official_openai_sdk_works_by_changing_base_url(stub):
     assert "Анны Петровой" in response.output_text
     with pytest.raises(openai.BadRequestError):
         sdk.responses.create(model="gpt-4.1-mini", input="x", stream=True)
+
+
+def test_readiness_reports_model_state(stub):
+    client = TestClient(create_app(settings=Settings(), upstream=stub))
+    assert client.get("/healthz").json() == {"status": "ok", "detector": "hybrid.detector:detect",
+                                             "upstream": "stub", "sessions": 0, "strict": False}
+    assert client.get("/readyz").json()["status"] == "ready"
+
+
+def test_readiness_is_unready_when_model_unreachable():
+    def handler(request):
+        raise httpx.ConnectError("нет сети", request=request)
+
+    upstream = OpenAIUpstream("http://model.local/v1", "master-key", transport=httpx.MockTransport(handler))
+    client = TestClient(create_app(settings=Settings(upstream="openai"), upstream=upstream))
+    reply = client.get("/readyz")
+    assert reply.status_code == 503 and reply.json()["status"] == "unready"
+    assert "master-key" not in reply.text
+
+
+def test_strict_settings_refuse_to_start():
+    insecure = Settings(strict=True, upstream="stub", client_keys=frozenset())
+    with pytest.raises(RuntimeError, match="KALITKA_STRICT"):
+        create_app(settings=insecure)
+    secure = Settings(strict=True, upstream="openai", upstream_api_key="key", client_keys=frozenset({"k"}))
+    assert create_app(settings=secure).state.settings.strict is True
+
+
+def test_long_input_is_rejected_before_model(client, stub):
+    reply = client.post("/v1/responses", json={"model": "m", "input": "Анна Петрова " * 20000})
+    assert reply.status_code == 413
+    assert reply.json()["error"]["param"] == "input" and stub.requests == []
+
+
+def test_logs_have_counts_but_no_personal_data(client, caplog):
+    import logging
+    with caplog.at_level(logging.INFO, logger="kalitka"):
+        client.post("/v1/responses", json={"model": "m", "input": TEXT})
+    record = next(r for r in caplog.records if r.name == "kalitka")
+    assert record.getMessage() == "запрос замаскирован" and record.fields["masked_by_type"]["PERSON"] == 1
+    assert record.fields["tenant"] == hashlib.sha256(b"").hexdigest()[:8]  # только хеш токена
+    for value in PII:
+        assert value not in caplog.text and value not in json.dumps(record.fields, ensure_ascii=False)
+
+
+def test_internal_error_does_not_echo_request():
+    class Broken:
+        name = "broken"
+
+        async def create(self, payload):
+            raise ValueError("внутри оказался +7 912 345 67 89")
+
+    client = TestClient(create_app(settings=Settings(), upstream=Broken()), raise_server_exceptions=False)
+    reply = client.post("/v1/responses", json={"model": "m", "input": "тел. +7 912 345 67 89"})
+    assert reply.status_code == 500 and "912" not in reply.text and reply.json()["error"]["code"] == "internal_error"

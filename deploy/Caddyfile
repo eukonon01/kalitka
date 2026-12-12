@@ -1,0 +1,41 @@
+# TLS и ограничения на входе. Caddy сам получает сертификат Let's Encrypt,
+# поэтому стенд за пределами ноутбука не работает по открытому HTTP.
+#
+#   KALITKA_DOMAIN=gateway.example.com docker compose --profile proxy up -d
+#
+# Для локальной проверки домен по умолчанию localhost: Caddy выпускает
+# самоподписанный сертификат.
+
+{$KALITKA_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Тело запроса: шлюз всё равно ограничивает текст 200 000 символов
+	# (KALITKA_MAX_INPUT_CHARS), но разбор JSON на 2 МБ стоит дешевле.
+	request_body {
+		max_size 2MB
+	}
+
+	# Служебные адреса не публикуются: здоровье проверяет только сам Docker.
+	@internal path /health /healthz /readyz
+	handle @internal {
+		respond "not found" 404
+	}
+
+	handle {
+		reverse_proxy gateway:8000 {
+			# Ключ клиента не должен попасть в журнал прокси.
+			header_up -X-Forwarded-Host
+			transport http {
+				read_timeout 90s
+				write_timeout 90s
+			}
+		}
+	}
+
+	# В журнал доступа не пишем query и заголовки: в них может быть токен.
+	log {
+		output stdout
+		format json
+		level INFO
+	}
+}

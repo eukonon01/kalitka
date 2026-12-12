@@ -1,4 +1,4 @@
-# Kalitka AI: этапы 1 и 2
+# Kalitka AI: этапы 1 и 2, развёртывание
 
 Шлюз, который убирает персональные данные из запросов к нейросети и возвращает
 их обратно в ответ. В этом комплекте:
@@ -6,9 +6,12 @@
 - корпус для оценки (версия 1.1) и новая сложная выборка с отложенной частью;
 - скрипт метрик, ноутбук Google Colab;
 - два детектора: базовый на правилах и гибридный (правила + Natasha);
-- каркас шлюза на FastAPI с `POST /v1/responses`, заглушка модели и проверка утечек по сети.
+- каркас шлюза на FastAPI с `POST /v1/responses`, заглушка модели и проверка утечек по сети;
+- деплой: `Dockerfile`, `docker-compose.yml`, обратный прокси с TLS, пробы
+  здоровья и CI.
 
 Подробный отчёт по этапу 2: `docs/STAGE2_REPORT.md`.
+Развёртывание, настройки и ограничения стенда: `docs/DEPLOYMENT.md`.
 
 ## Главное
 
@@ -73,6 +76,39 @@ uvicorn service.app.main:app --port 8000
 В Google Colab откройте `kalitka_evaluation.ipynb` и загрузите архив в первой ячейке.
 Ноутбук сам поставит Natasha для раздела с гибридом.
 
+## Развёртывание
+
+Нужен Docker с плагином compose. Пошагово, с ограничениями и чек-листом перед
+показом — `docs/DEPLOYMENT.md`.
+
+```bash
+cp .env.example .env         # заполнить KALITKA_UPSTREAM_API_KEY и KALITKA_CLIENT_KEYS
+docker compose up --build    # шлюз на http://127.0.0.1:8000
+curl -s localhost:8000/healthz && curl -s localhost:8000/readyz
+
+# демонстрация без настоящей модели: шлюз ходит по сети к заглушке
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+
+# стенд с TLS от Caddy
+KALITKA_DOMAIN=gateway.example.com docker compose --profile proxy up -d --build
+```
+
+Клиенту остаётся поменять адрес и ключ: `OpenAI(base_url="http://localhost:8000/v1",
+api_key="<токен клиента>")`. Клиентские библиотеки нейросетей при этом не меняются.
+
+Проверка самих файлов деплоя без Docker (работает в песочнице и в CI):
+
+```bash
+python -m service.deploy_check      # 71 проверка, отчёт в reports/deploy_check.json
+```
+
+Что закреплено в образе: Python 3.10, версии из `deploy/requirements.lock`
+(включая `numpy==1.26.4`), непривилегированный пользователь, файловая система
+только на чтение, лимит памяти 1 ГБ, один процесс uvicorn и `HEALTHCHECK` на
+`/healthz`. В образ не попадают корпус, отчёты и тесты — это проверяет CI.
+Боевой режим `KALITKA_STRICT=1` не даёт сервису стартовать без ключей клиентов
+и без настоящей модели.
+
 ## Состав
 
 | Путь | Содержимое |
@@ -89,6 +125,11 @@ uvicorn service.app.main:app --port 8000
 | `service/` | Шлюз на FastAPI, заглушка модели, проверка утечек, тесты |
 | `docs/` | Отчёт по этапу 2, решение по хранению таблиц соответствий |
 | `reports/` | Метрики, ошибки и предсказания обоих детекторов, отметки о заморозке, проверка утечек |
+| `Dockerfile`, `docker-compose*.yml`, `.env.example` | Образ шлюза, локальный запуск, демонстрация без модели |
+| `deploy/` | Лок-файл зависимостей, entrypoint, прокси для TLS (Caddy и nginx) |
+| `service/deploy_check.py` | Проверка файлов деплоя и боевого режима без Docker |
+| `.github/workflows/ci.yml` | Тесты, сборка образа и проверки внутри него |
+| `docs/DEPLOYMENT.md` | Как развернуть, настроить, масштабировать и что проверить |
 | `ANNOTATION_GUIDE.md` | Формат данных и правила разметки, в том числе для сложной выборки |
 | `DATASET_CARD.md` | Состав выборок, как получены, ограничения |
 | `PLAN.md`, `LICENSES.md` | План команды; источники и условия использования |

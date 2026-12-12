@@ -1,0 +1,90 @@
+# Локальный запуск Kalitka AI: шлюз и, при необходимости, прокси с TLS.
+#
+#   cp .env.example .env          # заполнить KALITKA_UPSTREAM_API_KEY и KALITKA_CLIENT_KEYS
+#   docker compose up --build     # шлюз на http://localhost:8000
+#
+# Демонстрация без настоящей модели (заглушка по сети):
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+#
+# Стенд за пределами ноутбука с TLS от Caddy:
+#   KALITKA_DOMAIN=gateway.example.com docker compose --profile proxy up -d --build
+#
+# Переменные читаются из .env рядом с этим файлом (compose подставляет их сам).
+
+name: kalitka
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kalitka-gateway:0.1.0
+    environment:
+      KALITKA_DETECTOR: ${KALITKA_DETECTOR:-hybrid.detector:detect}
+      KALITKA_UPSTREAM: ${KALITKA_UPSTREAM:-stub}
+      KALITKA_UPSTREAM_BASE_URL: ${KALITKA_UPSTREAM_BASE_URL:-https://api.openai.com/v1}
+      KALITKA_UPSTREAM_API_KEY: ${KALITKA_UPSTREAM_API_KEY:-}
+      KALITKA_UPSTREAM_TIMEOUT_SECONDS: ${KALITKA_UPSTREAM_TIMEOUT_SECONDS:-60}
+      KALITKA_CLIENT_KEYS: ${KALITKA_CLIENT_KEYS:-}
+      KALITKA_MAPPING_TTL_SECONDS: ${KALITKA_MAPPING_TTL_SECONDS:-900}
+      KALITKA_MAX_SESSIONS: ${KALITKA_MAX_SESSIONS:-10000}
+      KALITKA_MAX_INPUT_CHARS: ${KALITKA_MAX_INPUT_CHARS:-200000}
+      KALITKA_DEFAULT_MODE: ${KALITKA_DEFAULT_MODE:-restore}
+      KALITKA_STRICT: ${KALITKA_STRICT:-0}
+      KALITKA_LOG_LEVEL: ${KALITKA_LOG_LEVEL:-INFO}
+      KALITKA_WORKERS: "1"
+    # По умолчанию порт открыт только на loopback: без TLS наружу не смотрит.
+    ports:
+      - "${KALITKA_BIND:-127.0.0.1}:8000:8000"
+    # Файловая система только на чтение: шлюзу нечего писать на диск.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          # Natasha и её модель занимают около 400 МБ; 1 ГБ с запасом.
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  proxy:
+    profiles: ["proxy"]
+    image: caddy:2.8-alpine
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      KALITKA_DOMAIN: ${KALITKA_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

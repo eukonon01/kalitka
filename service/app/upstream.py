@@ -82,5 +82,18 @@ class OpenAIUpstream:
             raise UpstreamError(502, f"Модель вернула ошибку {reply.status_code}")
         return reply.json()
 
+    async def ping(self):
+        """Готовность модели: без авторизации запрашиваем список моделей.
+
+        Любой HTTP-ответ означает, что сервер доступен; ошибки сети и таймауты
+        делают шлюз неготовым. Ключ и тело ответа в журнал не попадают.
+        """
+        try:
+            reply = await self.client.get(self.base_url + "/models",
+                                          headers={"Authorization": f"Bearer {self.api_key}"})
+        except httpx.HTTPError as exc:
+            return False, f"недоступен ({type(exc).__name__})"
+        return True, f"http {reply.status_code}"
+
     async def close(self):
         await self.client.aclose()
